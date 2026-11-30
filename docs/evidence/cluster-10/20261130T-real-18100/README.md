@@ -20,6 +20,6 @@
 ## 说明
 
 - kill 后任务 2 有一次“先 pending 约 40s 再 done”的延迟（CAS/anti-entropy 重试），不是卡死；
-  任务 3 立即 done。该延迟已如实保留。
+  任务 3 立即 done。触发条件/实测/可能原因见 [`KNOWN-ISSUE.md`](KNOWN-ISSUE.md)，按要求本轮不修。
 - 测试后 18100 恢复单副本（不带 peers），保留 `--metrics-udp-port 18110`；18101/18102 停止。
   3080、17100、18150 未动。

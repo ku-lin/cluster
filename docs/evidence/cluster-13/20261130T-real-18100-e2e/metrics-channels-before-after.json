@@ -1,0 +1,33 @@
+{
+  "before": {
+    "http": 433,
+    "udp": 263,
+    "udp_port": 18110
+  },
+  "after": {
+    "http": 433,
+    "udp": 269,
+    "udp_port": 18110
+  },
+  "before_nodes": {
+    "kali-node": {
+      "latency": 0.8,
+      "sent": 1796027156.5587416
+    },
+    "win-node": {
+      "latency": 0.8,
+      "sent": 1796027156.8091297
+    }
+  },
+  "after_nodes": {
+    "kali-node": {
+      "latency": 0.6,
+      "sent": 1796027162.5609949
+    },
+    "win-node": {
+      "latency": 0.5,
+      "sent": 1796027162.8353026
+    }
+  },
+  "captured_at": "2026-11-30T16:26:03+0800"
+}

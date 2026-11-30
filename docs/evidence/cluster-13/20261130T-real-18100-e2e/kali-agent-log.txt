@@ -1,0 +1,8 @@
+[kali-node] invoke skill:ws@1.0.0 ok=True ms=58.1 error=None
+[kali-node] invoke skill:ws@1.0.0 ok=True ms=48.0 error=None
+[kali-node] task t-df542dfa done cap=skill:uppercase@1.0.0 worker=w-2e294800 ms=19.1 error=None
+[kali-node] task t-84b244db done cap=skill:uppercase@1.0.0 worker=w-43c95605 ms=18.8 error=None
+[kali-node] task t-18b6bf6f done cap=skill:uppercase@1.0.0 worker=w-9a198962 ms=20.2 error=None
+[kali-node] task t-84b244db done cap=skill:uppercase@1.0.0 worker=w-1df597c6 ms=15.9 error=None
+[kali-node] registered to https://192.168.70.1:18100 with 9 caps
+[agent:kali-node] listening on https://0.0.0.0:17100 (advertise https://10.14.14.2:17100) caps=9 plugins=5 errors=0
