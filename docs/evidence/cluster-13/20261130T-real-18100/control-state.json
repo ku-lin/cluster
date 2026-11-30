@@ -1,0 +1,1019 @@
+{
+  "router": {
+    "node_id": "win-router",
+    "url": "https://0.0.0.0:18100",
+    "peers": [],
+    "quorum": 1,
+    "uptime_s": 34.8,
+    "policy": {
+      "cpu_percent_max": 92.0,
+      "mem_percent_max": 92.0,
+      "net_bytes_per_sec_max": 0,
+      "max_workers": 4
+    }
+  },
+  "nodes": [
+    {
+      "node_id": "kali-node",
+      "url": "https://10.14.14.2:17100",
+      "os": "linux",
+      "mesh_ip": "10.14.14.2",
+      "alive": true,
+      "caps": 6,
+      "max_workers": 4,
+      "metrics": {
+        "os": "linux",
+        "host": "kali",
+        "cpu_count": 8,
+        "ts": 1796026352.5206356,
+        "cpu_percent": 0.1,
+        "mem_percent": 11.1,
+        "mem_used_mb": 1332.5,
+        "mem_total_mb": 11954.7,
+        "net_in_rate": 3416.5,
+        "net_out_rate": 3054.7,
+        "net_unit": "bytes/s",
+        "workers": 0,
+        "node_id": "kali-node",
+        "max_workers": 4,
+        "mesh_ip": "10.14.14.2",
+        "uptime_s": 17414.7
+      },
+      "plugin_errors": []
+    },
+    {
+      "node_id": "udp18100-node",
+      "url": "https://127.0.0.1:17610",
+      "os": "windows",
+      "mesh_ip": "127.0.0.1",
+      "alive": true,
+      "caps": 13,
+      "max_workers": 4,
+      "metrics": {
+        "os": "windows",
+        "host": "DESKTOP-PD3AE9A",
+        "cpu_count": 32,
+        "ts": 1796026350.958752,
+        "cpu_percent": 22.1,
+        "mem_percent": 71.0,
+        "mem_used_mb": 23225.2,
+        "mem_total_mb": 32559.9,
+        "net_in_rate": 152.6,
+        "net_out_rate": 251.9,
+        "net_unit": "packets/s",
+        "workers": 0,
+        "node_id": "udp18100-node",
+        "max_workers": 4,
+        "mesh_ip": "127.0.0.1",
+        "uptime_s": 4.1,
+        "sent_at": 1796026350.9590304,
+        "received_at": 1796026350.9595063,
+        "channel_latency_ms": 0.5
+      },
+      "plugin_errors": []
+    },
+    {
+      "node_id": "win-node",
+      "url": "https://10.14.14.1:17100",
+      "os": "windows",
+      "mesh_ip": "10.14.14.1",
+      "alive": true,
+      "caps": 6,
+      "max_workers": 4,
+      "metrics": {
+        "os": "windows",
+        "host": "DESKTOP-PD3AE9A",
+        "cpu_count": 32,
+        "ts": 1796026352.860182,
+        "cpu_percent": 22.5,
+        "mem_percent": 71.0,
+        "mem_used_mb": 23208.5,
+        "mem_total_mb": 32559.9,
+        "net_in_rate": 135.6,
+        "net_out_rate": 281.5,
+        "net_unit": "packets/s",
+        "workers": 0,
+        "node_id": "win-node",
+        "max_workers": 4,
+        "mesh_ip": "10.14.14.1",
+        "uptime_s": 17651.5
+      },
+      "plugin_errors": []
+    }
+  ],
+  "capabilities": [
+    {
+      "cap_id": "mcp:echo@1.0.0",
+      "kind": "mcp",
+      "name": "echo",
+      "version": "1.0.0",
+      "description": "原样返回 text",
+      "node_id": "kali-node",
+      "endpoint": "agent://kali-node/mcp:echo@1.0.0",
+      "tool": "echo",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026349.0716434
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "mcp:echo/add@1.0.0",
+      "kind": "mcp",
+      "name": "echo/add",
+      "version": "1.0.0",
+      "description": "把 a 和 b 相加",
+      "node_id": "kali-node",
+      "endpoint": "agent://kali-node/mcp:echo/add@1.0.0",
+      "tool": "add",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "number"
+          },
+          "b": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ]
+      },
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026349.0716465
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "skill:uppercase@1.0.0",
+      "kind": "skill",
+      "name": "uppercase",
+      "version": "1.0.0",
+      "description": "演示用 Skill：把 input.text 转大写（可选反转）",
+      "node_id": "kali-node",
+      "endpoint": "agent://kali-node/skill:uppercase@1.0.0",
+      "tool": "uppercase",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "upper": {
+            "type": "string"
+          }
+        }
+      },
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 20,
+        "est_mem_mb": 32
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026349.0716474
+      },
+      "tags": [
+        "demo",
+        "text"
+      ]
+    },
+    {
+      "cap_id": "skill:ws@1.0.0",
+      "kind": "skill",
+      "name": "ws",
+      "version": "1.0.0",
+      "description": "工作区文件代理：manifest / read / write（cluster 工作区同步用）",
+      "node_id": "kali-node",
+      "endpoint": "agent://kali-node/skill:ws@1.0.0",
+      "tool": "ws",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "data_b64": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 8,
+        "est_mem_mb": 24
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026349.0716486
+      },
+      "tags": [
+        "workspace",
+        "sync",
+        "files"
+      ]
+    },
+    {
+      "cap_id": "api:cluster-health@1.0.0",
+      "kind": "api",
+      "name": "cluster-health",
+      "version": "1.0.0",
+      "description": "读控制面 /control/health（无进程，纯转发）",
+      "node_id": "kali-node",
+      "endpoint": "agent://kali-node/api:cluster-health@1.0.0",
+      "tool": "cluster-health",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 5,
+        "est_mem_mb": 8
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026349.0716496
+      },
+      "tags": [
+        "demo",
+        "api"
+      ]
+    },
+    {
+      "cap_id": "skill:kalisys@1.0.0",
+      "kind": "skill",
+      "name": "kalisys",
+      "version": "1.0.0",
+      "description": "返回本机系统信息（Kali 节点专属）",
+      "node_id": "kali-node",
+      "endpoint": "agent://kali-node/skill:kalisys@1.0.0",
+      "tool": "kalisys",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 15,
+        "est_mem_mb": 16
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026349.0716505
+      },
+      "tags": [
+        "demo",
+        "system",
+        "linux"
+      ]
+    },
+    {
+      "cap_id": "mcp:echo@1.0.0",
+      "kind": "mcp",
+      "name": "echo",
+      "version": "1.0.0",
+      "description": "原样返回 text",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:echo@1.0.0",
+      "tool": "echo",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9534843
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "mcp:echo/add@1.0.0",
+      "kind": "mcp",
+      "name": "echo/add",
+      "version": "1.0.0",
+      "description": "把 a 和 b 相加",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:echo/add@1.0.0",
+      "tool": "add",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.953489
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "mcp:echo/resources@1.0.0",
+      "kind": "mcp",
+      "name": "echo/resources",
+      "version": "1.0.0",
+      "description": "MCP resources/list 或 resources/read（args.op=list|read）",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:echo/resources@1.0.0",
+      "tool": "resources",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9534912
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "mcp:echo/prompts@1.0.0",
+      "kind": "mcp",
+      "name": "echo/prompts",
+      "version": "1.0.0",
+      "description": "MCP prompts/list 或 prompts/get（args.op=list|get）",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:echo/prompts@1.0.0",
+      "tool": "prompts",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9534926
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "mcp:echo/sampling@1.0.0",
+      "kind": "mcp",
+      "name": "echo/sampling",
+      "version": "1.0.0",
+      "description": "MCP sampling/createMessage 的本机 host 钩子",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:echo/sampling@1.0.0",
+      "tool": "sampling",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.953494
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "mcp:full/echo@1.0.0",
+      "kind": "mcp",
+      "name": "full/echo",
+      "version": "1.0.0",
+      "description": "echo text",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:full/echo@1.0.0",
+      "tool": "echo",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9534955
+      },
+      "tags": [
+        "demo",
+        "mcp",
+        "full"
+      ]
+    },
+    {
+      "cap_id": "mcp:full/sample@1.0.0",
+      "kind": "mcp",
+      "name": "full/sample",
+      "version": "1.0.0",
+      "description": "ask client host to sample a message",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:full/sample@1.0.0",
+      "tool": "sample",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.953497
+      },
+      "tags": [
+        "demo",
+        "mcp",
+        "full"
+      ]
+    },
+    {
+      "cap_id": "mcp:full/resources@1.0.0",
+      "kind": "mcp",
+      "name": "full/resources",
+      "version": "1.0.0",
+      "description": "MCP resources/list 或 resources/read（args.op=list|read）",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:full/resources@1.0.0",
+      "tool": "resources",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9534974
+      },
+      "tags": [
+        "demo",
+        "mcp",
+        "full"
+      ]
+    },
+    {
+      "cap_id": "mcp:full/prompts@1.0.0",
+      "kind": "mcp",
+      "name": "full/prompts",
+      "version": "1.0.0",
+      "description": "MCP prompts/list 或 prompts/get（args.op=list|get）",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:full/prompts@1.0.0",
+      "tool": "prompts",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9534981
+      },
+      "tags": [
+        "demo",
+        "mcp",
+        "full"
+      ]
+    },
+    {
+      "cap_id": "mcp:full/sampling@1.0.0",
+      "kind": "mcp",
+      "name": "full/sampling",
+      "version": "1.0.0",
+      "description": "MCP sampling/createMessage 的本机 host 钩子",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/mcp:full/sampling@1.0.0",
+      "tool": "sampling",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9534988
+      },
+      "tags": [
+        "demo",
+        "mcp",
+        "full"
+      ]
+    },
+    {
+      "cap_id": "skill:uppercase@1.0.0",
+      "kind": "skill",
+      "name": "uppercase",
+      "version": "1.0.0",
+      "description": "演示用 Skill：把 input.text 转大写（可选反转）",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/skill:uppercase@1.0.0",
+      "tool": "uppercase",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "upper": {
+            "type": "string"
+          }
+        }
+      },
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 20,
+        "est_mem_mb": 32
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9535005
+      },
+      "tags": [
+        "demo",
+        "text"
+      ]
+    },
+    {
+      "cap_id": "skill:ws@1.0.0",
+      "kind": "skill",
+      "name": "ws",
+      "version": "1.0.0",
+      "description": "工作区文件代理：manifest / read / write（cluster 工作区同步用）",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/skill:ws@1.0.0",
+      "tool": "ws",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "data_b64": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 8,
+        "est_mem_mb": 24
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.9535017
+      },
+      "tags": [
+        "workspace",
+        "sync",
+        "files"
+      ]
+    },
+    {
+      "cap_id": "api:cluster-health@1.0.0",
+      "kind": "api",
+      "name": "cluster-health",
+      "version": "1.0.0",
+      "description": "读控制面 /control/health（无进程，纯转发）",
+      "node_id": "udp18100-node",
+      "endpoint": "agent://udp18100-node/api:cluster-health@1.0.0",
+      "tool": "cluster-health",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 5,
+        "est_mem_mb": 8
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026351.953503
+      },
+      "tags": [
+        "demo",
+        "api"
+      ]
+    },
+    {
+      "cap_id": "mcp:echo@1.0.0",
+      "kind": "mcp",
+      "name": "echo",
+      "version": "1.0.0",
+      "description": "原样返回 text",
+      "node_id": "win-node",
+      "endpoint": "agent://win-node/mcp:echo@1.0.0",
+      "tool": "echo",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026348.6094167
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "mcp:echo/add@1.0.0",
+      "kind": "mcp",
+      "name": "echo/add",
+      "version": "1.0.0",
+      "description": "把 a 和 b 相加",
+      "node_id": "win-node",
+      "endpoint": "agent://win-node/mcp:echo/add@1.0.0",
+      "tool": "add",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 10,
+        "est_mem_mb": 48
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026348.6094205
+      },
+      "tags": [
+        "demo",
+        "mcp"
+      ]
+    },
+    {
+      "cap_id": "skill:uppercase@1.0.0",
+      "kind": "skill",
+      "name": "uppercase",
+      "version": "1.0.0",
+      "description": "演示用 Skill：把 input.text 转大写（可选反转）",
+      "node_id": "win-node",
+      "endpoint": "agent://win-node/skill:uppercase@1.0.0",
+      "tool": "uppercase",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "upper": {
+            "type": "string"
+          }
+        }
+      },
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 20,
+        "est_mem_mb": 32
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026348.6094224
+      },
+      "tags": [
+        "demo",
+        "text"
+      ]
+    },
+    {
+      "cap_id": "skill:ws@1.0.0",
+      "kind": "skill",
+      "name": "ws",
+      "version": "1.0.0",
+      "description": "工作区文件代理：manifest / read / write（cluster 工作区同步用）",
+      "node_id": "win-node",
+      "endpoint": "agent://win-node/skill:ws@1.0.0",
+      "tool": "ws",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "data_b64": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ]
+      },
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 8,
+        "est_mem_mb": 24
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026348.6094239
+      },
+      "tags": [
+        "workspace",
+        "sync",
+        "files"
+      ]
+    },
+    {
+      "cap_id": "api:cluster-health@1.0.0",
+      "kind": "api",
+      "name": "cluster-health",
+      "version": "1.0.0",
+      "description": "读控制面 /control/health（无进程，纯转发）",
+      "node_id": "win-node",
+      "endpoint": "agent://win-node/api:cluster-health@1.0.0",
+      "tool": "cluster-health",
+      "input_schema": {},
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows",
+          "linux"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 5,
+        "est_mem_mb": 8
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026348.6094253
+      },
+      "tags": [
+        "demo",
+        "api"
+      ]
+    },
+    {
+      "cap_id": "skill:winsys@1.0.0",
+      "kind": "skill",
+      "name": "winsys",
+      "version": "1.0.0",
+      "description": "返回本机系统信息（Windows 节点专属）",
+      "node_id": "win-node",
+      "endpoint": "agent://win-node/skill:winsys@1.0.0",
+      "tool": "winsys",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "output_schema": {},
+      "requirements": {
+        "os": [
+          "windows"
+        ]
+      },
+      "cost_model": {
+        "est_cpu_ms": 15,
+        "est_mem_mb": 16
+      },
+      "health": {
+        "status": "ready",
+        "last_check": 1796026348.6094272
+      },
+      "tags": [
+        "demo",
+        "system",
+        "windows"
+      ]
+    }
+  ],
+  "tasks": [],
+  "dispatch_log": [],
+  "metrics_channels": {
+    "http": 36,
+    "udp": 2,
+    "udp_port": 18110
+  },
+  "ts": 1796026352.88936
+}

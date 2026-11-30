@@ -1,0 +1,2 @@
+[udp18100-node] registered to https://127.0.0.1:18100 with 13 caps
+[agent:udp18100-node] listening on https://0.0.0.0:17610 (advertise https://127.0.0.1:17610) caps=13 plugins=5 errors=0

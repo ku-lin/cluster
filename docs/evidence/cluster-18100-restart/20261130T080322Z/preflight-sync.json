@@ -1,0 +1,1437 @@
+{
+  "runs": [
+    {
+      "id": "sync-3ba6ce56",
+      "workspace": "verify-1130",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796017419.0752804,
+      "updated": 1796017446.1619778,
+      "finished": 1796017446.1619787,
+      "attempt": 2,
+      "parent_run": null,
+      "defer_conflicts": true,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 8,
+          "written": 2,
+          "unchanged": 0,
+          "errors": [
+            "write@kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt.clustersync-4924-1796017419610.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt'",
+            "write@kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked5.txt.clustersync-4926-1796017419858.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked5.txt'"
+          ],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 10,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e",
+            "win-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e"
+          },
+          "size": 9,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked4.txt",
+          "status": "copied",
+          "sha_by_node": {
+            "win-node": "57599655d1865575acfd5dee1b29dd26c8d693b058d8beadb1c40ed5f5abac85"
+          },
+          "size": 12,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": null,
+          "retried": 1
+        },
+        {
+          "path": "blocked5.txt",
+          "status": "copied",
+          "sha_by_node": {
+            "win-node": "fe50c6076ecdea37d979a2bca3001f432005c4849fca558a9b978738342746ad"
+          },
+          "size": 13,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": null,
+          "retried": 1
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "manual.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164",
+            "win-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164"
+          },
+          "size": 12,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "manual2.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-node": "a0a303d1262368d931ede0108acb66aa40850a93c286da08074c4b200a39cb6e",
+            "win-node": "8fc8264551355a2ba2e9daa1155e96ac03dc5b98ba30d3ea3d39dcd2ac42d002"
+          },
+          "size": 9,
+          "from": "kali-node",
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "ui-conflict.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-node": "5933c4ac01c0b8887dd7b7a8937a96807379f82019193dfafac4869cdc1f42da",
+            "win-node": "352cd2b44d3500fc9e711ffae294d4df2123660e998ab4a94b5d6e76934be200"
+          },
+          "size": 8,
+          "from": "kali-node",
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [
+        {
+          "path": "manual2.txt",
+          "sha_by_node": {
+            "kali-node": "a0a303d1262368d931ede0108acb66aa40850a93c286da08074c4b200a39cb6e",
+            "win-node": "8fc8264551355a2ba2e9daa1155e96ac03dc5b98ba30d3ea3d39dcd2ac42d002"
+          },
+          "mtime_by_node": {
+            "kali-node": 1796016904521951324,
+            "win-node": 1796016904257364000
+          },
+          "winner": "kali-node",
+          "policy": "newest",
+          "resolved": false,
+          "resolution": "pending"
+        },
+        {
+          "path": "ui-conflict.txt",
+          "sha_by_node": {
+            "kali-node": "5933c4ac01c0b8887dd7b7a8937a96807379f82019193dfafac4869cdc1f42da",
+            "win-node": "352cd2b44d3500fc9e711ffae294d4df2123660e998ab4a94b5d6e76934be200"
+          },
+          "mtime_by_node": {
+            "kali-node": 1796017038321456107,
+            "win-node": 1796017038054748500
+          },
+          "winner": "kali-node",
+          "policy": "newest",
+          "resolved": false,
+          "resolution": "pending"
+        }
+      ],
+      "counts": {
+        "files": 10,
+        "in_sync": 6,
+        "copied": 0,
+        "conflicts": 2,
+        "failed": 0
+      },
+      "error": "有 2 个冲突待处理（保留哪一侧 / 手工合并）",
+      "log": [
+        "13:43:39 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "13:43:39 文件 10 个：同步 8，待复制 2，冲突 2",
+        "13:43:39 写失败 blocked4.txt -> kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt.clustersync-4924-1796017419610.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt'",
+        "13:43:39 写失败 blocked5.txt -> kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked5.txt.clustersync-4926-1796017419858.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked5.txt'",
+        "13:43:39 有 2 个冲突待处理（保留哪一侧 / 手工合并）",
+        "13:43:39 结束: partial 复制 0 失败 2",
+        "13:44:05 重试 2 项（第 2 次）",
+        "13:44:05 复制 blocked4.txt win-node -> ['kali-node']",
+        "13:44:06 复制 blocked5.txt win-node -> ['kali-node']"
+      ]
+    },
+    {
+      "id": "sync-e3c192c7",
+      "workspace": "roots-check",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796017263.8839967,
+      "updated": 1796017264.9523957,
+      "finished": 1796017264.9522686,
+      "attempt": 1,
+      "parent_run": null,
+      "defer_conflicts": false,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/roots-check-custom",
+          "status": "ready",
+          "manifest_files": 0,
+          "written": 3,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": false
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\roots-check-custom",
+          "status": "ready",
+          "manifest_files": 3,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "copied",
+          "sha_by_node": {
+            "win-node": "8014ae7afece488d3202b56caaea013c66bf66efcc7393a05bb9ab223596a2f2"
+          },
+          "size": 273,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "copied",
+          "sha_by_node": {
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "copied",
+          "sha_by_node": {
+            "win-node": "78dda9349b39e95f8d34bcbd9f4c026a6783a94788c2cc9ced285d7403bafe47"
+          },
+          "size": 122,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": null
+        }
+      ],
+      "conflicts": [],
+      "counts": {
+        "files": 3,
+        "in_sync": 0,
+        "copied": 3,
+        "conflicts": 0,
+        "failed": 0
+      },
+      "error": null,
+      "log": [
+        "13:41:03 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "13:41:04 文件 3 个：同步 0，待复制 3，冲突 0",
+        "13:41:04 复制 README.md win-node -> ['kali-node']",
+        "13:41:04 复制 notes/hello.txt win-node -> ['kali-node']",
+        "13:41:04 复制 tasks.json win-node -> ['kali-node']",
+        "13:41:04 结束: done 复制 3 失败 0"
+      ]
+    },
+    {
+      "id": "sync-aef526ef",
+      "workspace": "verify-1130",
+      "status": "partial",
+      "policy": "newest",
+      "created": 1796017038.5530386,
+      "updated": 1796017039.111817,
+      "finished": 1796017039.11177,
+      "attempt": 1,
+      "parent_run": null,
+      "defer_conflicts": true,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 8,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [
+            "write@kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt.clustersync-4762-1796017039099.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt'"
+          ],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 9,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e",
+            "win-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e"
+          },
+          "size": 9,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked4.txt",
+          "status": "failed",
+          "sha_by_node": {
+            "win-node": "57599655d1865575acfd5dee1b29dd26c8d693b058d8beadb1c40ed5f5abac85"
+          },
+          "size": 12,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": "write@kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt.clustersync-4762-1796017039099.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt'"
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "manual.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164",
+            "win-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164"
+          },
+          "size": 12,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "manual2.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-node": "a0a303d1262368d931ede0108acb66aa40850a93c286da08074c4b200a39cb6e",
+            "win-node": "8fc8264551355a2ba2e9daa1155e96ac03dc5b98ba30d3ea3d39dcd2ac42d002"
+          },
+          "size": 9,
+          "from": "kali-node",
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "ui-conflict.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-node": "5933c4ac01c0b8887dd7b7a8937a96807379f82019193dfafac4869cdc1f42da",
+            "win-node": "352cd2b44d3500fc9e711ffae294d4df2123660e998ab4a94b5d6e76934be200"
+          },
+          "size": 8,
+          "from": "kali-node",
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [
+        {
+          "path": "manual2.txt",
+          "sha_by_node": {
+            "kali-node": "a0a303d1262368d931ede0108acb66aa40850a93c286da08074c4b200a39cb6e",
+            "win-node": "8fc8264551355a2ba2e9daa1155e96ac03dc5b98ba30d3ea3d39dcd2ac42d002"
+          },
+          "mtime_by_node": {
+            "kali-node": 1796016904521951324,
+            "win-node": 1796016904257364000
+          },
+          "winner": "kali-node",
+          "policy": "newest",
+          "resolved": false,
+          "resolution": "pending"
+        },
+        {
+          "path": "ui-conflict.txt",
+          "sha_by_node": {
+            "kali-node": "5933c4ac01c0b8887dd7b7a8937a96807379f82019193dfafac4869cdc1f42da",
+            "win-node": "352cd2b44d3500fc9e711ffae294d4df2123660e998ab4a94b5d6e76934be200"
+          },
+          "mtime_by_node": {
+            "kali-node": 1796017038321456107,
+            "win-node": 1796017038054748500
+          },
+          "winner": "kali-node",
+          "policy": "newest",
+          "resolved": false,
+          "resolution": "pending"
+        }
+      ],
+      "counts": {
+        "files": 9,
+        "in_sync": 6,
+        "copied": 0,
+        "conflicts": 2,
+        "failed": 1
+      },
+      "error": "有 2 个冲突待处理（保留哪一侧 / 手工合并）",
+      "log": [
+        "13:37:18 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "13:37:18 文件 9 个：同步 8，待复制 1，冲突 2",
+        "13:37:19 写失败 blocked4.txt -> kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt.clustersync-4762-1796017039099.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked4.txt'",
+        "13:37:19 有 2 个冲突待处理（保留哪一侧 / 手工合并）",
+        "13:37:19 结束: partial 复制 0 失败 1"
+      ]
+    },
+    {
+      "id": "sync-421927fe",
+      "workspace": "verify-1130",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796016904.7864883,
+      "updated": 1796016905.0762086,
+      "finished": 1796016905.0761702,
+      "attempt": 1,
+      "parent_run": null,
+      "defer_conflicts": true,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 7,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 7,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e",
+            "win-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e"
+          },
+          "size": 9,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "manual.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164",
+            "win-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164"
+          },
+          "size": 12,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "manual2.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-node": "a0a303d1262368d931ede0108acb66aa40850a93c286da08074c4b200a39cb6e",
+            "win-node": "8fc8264551355a2ba2e9daa1155e96ac03dc5b98ba30d3ea3d39dcd2ac42d002"
+          },
+          "size": 9,
+          "from": "kali-node",
+          "to": [],
+          "error": null,
+          "resolution": "manual"
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [
+        {
+          "path": "manual2.txt",
+          "sha_by_node": {
+            "kali-node": "a0a303d1262368d931ede0108acb66aa40850a93c286da08074c4b200a39cb6e",
+            "win-node": "8fc8264551355a2ba2e9daa1155e96ac03dc5b98ba30d3ea3d39dcd2ac42d002"
+          },
+          "mtime_by_node": {
+            "kali-node": 1796016904521951324,
+            "win-node": 1796016904257364000
+          },
+          "winner": "kali-node",
+          "policy": "newest",
+          "resolved": true,
+          "resolution": "manual",
+          "resolved_by": "manual",
+          "resolved_at": 1796016908.8037405
+        }
+      ],
+      "counts": {
+        "files": 7,
+        "in_sync": 6,
+        "copied": 0,
+        "conflicts": 1,
+        "failed": 0
+      },
+      "error": "有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+      "log": [
+        "13:35:04 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "13:35:05 文件 7 个：同步 7，待复制 0，冲突 1",
+        "13:35:05 有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+        "13:35:05 结束: partial 复制 0 失败 0",
+        "13:35:08 冲突 manual2.txt 标记为手工合并（不覆盖任何一侧）"
+      ]
+    },
+    {
+      "id": "sync-4708c34d",
+      "workspace": "verify-1130",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796016860.8438618,
+      "updated": 1796016884.0848315,
+      "finished": 1796016884.084832,
+      "attempt": 1,
+      "parent_run": null,
+      "defer_conflicts": true,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 6,
+          "written": 1,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 6,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e",
+            "win-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e"
+          },
+          "size": 9,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "manual.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-node": "b50737a72b90d90620e5e8ca698395cc0aa77d6b013af10c5d4bf3e085accea0",
+            "win-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164"
+          },
+          "size": 13,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": null,
+          "resolution": "keep:win-node"
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [
+        {
+          "path": "manual.txt",
+          "sha_by_node": {
+            "kali-node": "b50737a72b90d90620e5e8ca698395cc0aa77d6b013af10c5d4bf3e085accea0",
+            "win-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164"
+          },
+          "mtime_by_node": {
+            "kali-node": 1796016860609898708,
+            "win-node": 1796016860350707900
+          },
+          "winner": "win-node",
+          "policy": "newest",
+          "resolved": true,
+          "resolution": "keep:win-node",
+          "resolved_by": "manual",
+          "resolved_at": 1796016883.817764
+        }
+      ],
+      "counts": {
+        "files": 6,
+        "in_sync": 5,
+        "copied": 1,
+        "conflicts": 1,
+        "failed": 0
+      },
+      "error": "有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+      "log": [
+        "13:34:20 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "13:34:21 文件 6 个：同步 6，待复制 0，冲突 1",
+        "13:34:21 有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+        "13:34:21 结束: partial 复制 0 失败 0",
+        "13:34:44 复制 manual.txt win-node -> ['kali-node']",
+        "13:34:44 冲突 manual.txt 人工保留 win-node -> ['kali-node']（done）"
+      ]
+    },
+    {
+      "id": "sync-e8bdbabc",
+      "workspace": "verify-1130",
+      "status": "partial",
+      "policy": "newest",
+      "created": 1796016602.5263186,
+      "updated": 1796016627.3584754,
+      "finished": 1796016627.358476,
+      "attempt": 1,
+      "parent_run": null,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 6,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 6,
+          "written": 1,
+          "unchanged": 0,
+          "errors": [
+            "read@win-node: sha256 与清单不一致（文件在同步过程中被改动）"
+          ],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e",
+            "win-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e"
+          },
+          "size": 9,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "manual.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-node": "b50737a72b90d90620e5e8ca698395cc0aa77d6b013af10c5d4bf3e085accea0",
+            "win-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164"
+          },
+          "size": 13,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": "read@win-node: sha256 与清单不一致（文件在同步过程中被改动）",
+          "resolution": "keep:win-node"
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [
+        {
+          "path": "manual.txt",
+          "sha_by_node": {
+            "kali-node": "b50737a72b90d90620e5e8ca698395cc0aa77d6b013af10c5d4bf3e085accea0",
+            "win-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164"
+          },
+          "mtime_by_node": {
+            "kali-node": 1796063460000000000,
+            "win-node": 1796016600000000000
+          },
+          "winner": "win-node",
+          "policy": "newest",
+          "resolved": true,
+          "resolved_by": "manual",
+          "resolved_at": 1796016627.0840092,
+          "resolution": "failed"
+        }
+      ],
+      "counts": {
+        "files": 6,
+        "in_sync": 5,
+        "copied": 1,
+        "conflicts": 1,
+        "failed": 1
+      },
+      "error": null,
+      "log": [
+        "13:30:02 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "13:30:02 文件 6 个：同步 5，待复制 1，冲突 1",
+        "13:30:03 复制 manual.txt kali-node -> ['win-node']",
+        "13:30:03 结束: done 复制 1 失败 0",
+        "13:30:27 冲突 manual.txt 人工保留 win-node -> ['kali-node']（partial）"
+      ]
+    },
+    {
+      "id": "sync-1bba5115",
+      "workspace": "verify-1130",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796016548.4645724,
+      "updated": 1796016577.279718,
+      "finished": 1796016577.2797186,
+      "attempt": 2,
+      "parent_run": null,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 1,
+          "unchanged": 0,
+          "errors": [
+            "write@kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt.clustersync-4559-1796016549040.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt'"
+          ],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 5,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked.txt",
+          "status": "copied",
+          "sha_by_node": {
+            "win-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e"
+          },
+          "size": 9,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": null,
+          "retried": 1
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [],
+      "counts": {
+        "files": 5,
+        "in_sync": 4,
+        "copied": 0,
+        "conflicts": 0,
+        "failed": 0
+      },
+      "error": null,
+      "log": [
+        "13:29:08 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "13:29:08 文件 5 个：同步 4，待复制 1，冲突 0",
+        "13:29:09 写失败 blocked.txt -> kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt.clustersync-4559-1796016549040.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt'",
+        "13:29:09 结束: partial 复制 0 失败 1",
+        "13:29:36 重试 1 项（第 2 次）",
+        "13:29:37 复制 blocked.txt win-node -> ['kali-node']"
+      ]
+    },
+    {
+      "id": "sync-3f8c89dd",
+      "workspace": "verify-1130",
+      "status": "partial",
+      "policy": "newest",
+      "created": 1796016477.5742257,
+      "updated": 1796016522.733475,
+      "finished": 1796016522.7334757,
+      "attempt": 2,
+      "parent_run": null,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 5,
+          "written": 1,
+          "unchanged": 0,
+          "errors": [
+            "write@kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt.clustersync-4511-1796016478141.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt'",
+            "read@kali-node: NotADirectoryError: [Errno 20] Not a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt/keep'"
+          ],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 5,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [
+            "write@win-node: FileExistsError: [WinError 183] ���ļ��Ѵ���ʱ���޷��������ļ���: 'S:\\\\cluster\\\\.state\\\\workspaces\\\\verify-1130\\\\blocked.txt'"
+          ],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "blocked.txt",
+          "status": "copied",
+          "sha_by_node": {
+            "win-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e"
+          },
+          "size": 9,
+          "from": "win-node",
+          "to": [
+            "kali-node"
+          ],
+          "error": null,
+          "retried": 1
+        },
+        {
+          "path": "blocked.txt/keep",
+          "status": "failed",
+          "sha_by_node": {
+            "kali-node": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "size": 0,
+          "from": "kali-node",
+          "to": [
+            "win-node"
+          ],
+          "error": "read@kali-node: NotADirectoryError: [Errno 20] Not a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt/keep'",
+          "retried": 1
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [],
+      "counts": {
+        "files": 6,
+        "in_sync": 4,
+        "copied": 0,
+        "conflicts": 0,
+        "failed": 1
+      },
+      "error": null,
+      "log": [
+        "13:27:57 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "13:27:57 文件 6 个：同步 4，待复制 2，冲突 0",
+        "13:27:58 写失败 blocked.txt -> kali-node: IsADirectoryError: [Errno 21] Is a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt.clustersync-4511-1796016478141.tmp' -> '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt'",
+        "13:27:58 写失败 blocked.txt/keep -> win-node: FileExistsError: [WinError 183] ���ļ��Ѵ���ʱ���޷��������ļ���: 'S:\\\\cluster\\\\.state\\\\workspaces\\\\verify-1130\\\\blocked.txt'",
+        "13:27:58 结束: partial 复制 0 失败 2",
+        "13:28:42 重试 2 项（第 2 次）",
+        "13:28:42 复制 blocked.txt win-node -> ['kali-node']",
+        "13:28:42 读失败 blocked.txt/keep @kali-node: NotADirectoryError: [Errno 20] Not a directory: '/home/kali/cluster-test/workspaces/verify-1130/blocked.txt/keep'"
+      ]
+    },
+    {
+      "id": "sync-68ae87fc",
+      "workspace": "verify-1130",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796008215.1309857,
+      "updated": 1796008215.2693012,
+      "finished": 1796008215.2692852,
+      "attempt": 1,
+      "parent_run": null,
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [],
+      "counts": {
+        "files": 4,
+        "in_sync": 4,
+        "copied": 0,
+        "conflicts": 0,
+        "failed": 0
+      },
+      "error": null,
+      "log": [
+        "11:10:15 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "11:10:15 文件 4 个：同步 4，待复制 0，冲突 0",
+        "11:10:15 结束: done 复制 0 失败 0"
+      ]
+    },
+    {
+      "id": "sync-e9780342",
+      "workspace": "verify-1130",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796007780.6429555,
+      "updated": 1796007780.7705128,
+      "finished": 1796007780.7704973,
+      "attempt": 1,
+      "parent_run": "sync-218b03c7",
+      "nodes": {
+        "kali-node": {
+          "node_id": "kali-node",
+          "os": "linux",
+          "root": "~/cluster-test/workspaces/verify-1130",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "win-node": {
+          "node_id": "win-node",
+          "os": "windows",
+          "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+            "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+          },
+          "size": 273,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "conflict.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+            "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+          },
+          "size": 10,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+            "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+          },
+          "size": 121,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [],
+      "counts": {
+        "files": 4,
+        "in_sync": 4,
+        "copied": 0,
+        "conflicts": 0,
+        "failed": 0
+      },
+      "error": null,
+      "log": [
+        "11:03:00 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+        "11:03:00 文件 4 个：同步 4，待复制 0，冲突 0",
+        "11:03:00 结束: done 复制 0 失败 0"
+      ]
+    }
+  ],
+  "count": 25
+}

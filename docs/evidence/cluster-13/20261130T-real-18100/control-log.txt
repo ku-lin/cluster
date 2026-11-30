@@ -1,0 +1,10 @@
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "D:\Program Files\Python313\Lib\ssl.py", line 1263, in sendall
+    v = self.send(byte_view[count:])
+  File "D:\Program Files\Python313\Lib\ssl.py", line 1232, in send
+    return self._sslobj.write(data)
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+ConnectionAbortedError: [WinError 10053] 你的主机中的软件中止了一个已建立的连接。
+----------------------------------------
+[control:win-router] listening on https://0.0.0.0:18100 peers=[]
+[control:win-router] metrics udp listening on 0.0.0.0:18110
