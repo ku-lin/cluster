@@ -1,0 +1,41 @@
+{
+  "node_id": "selftest-node",
+  "workers": [
+    {
+      "worker_id": "w-1dbffdd4",
+      "task_id": "t-e3760869",
+      "status": "failed",
+      "cap_id": "skill:selftest-memhog@1.0.0",
+      "pid": 63184,
+      "limits": {
+        "mem_mb": 64,
+        "cpu_s": 2.0,
+        "wall_s": 40.0,
+        "backend": "job-object"
+      },
+      "exit_reason": "worker_memory_limit: limit=64MB observed=69.6MB backend=job-object",
+      "started_at": 1796019486.040672,
+      "ended_at": 1796019487.2610285,
+      "elapsed_s": 1.22,
+      "error": "worker_memory_limit: limit=64MB observed=69.6MB backend=job-object"
+    },
+    {
+      "worker_id": "w-5730da55",
+      "task_id": "t-9404a123",
+      "status": "running",
+      "cap_id": "skill:selftest-memhog@1.0.0",
+      "pid": 61912,
+      "limits": {
+        "mem_mb": 64,
+        "cpu_s": 2.0,
+        "wall_s": 40.0,
+        "backend": "job-object"
+      },
+      "exit_reason": null,
+      "started_at": 1796019529.638885,
+      "ended_at": null,
+      "elapsed_s": 1.279,
+      "error": null
+    }
+  ]
+}

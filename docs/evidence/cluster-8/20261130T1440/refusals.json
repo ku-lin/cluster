@@ -1,0 +1,5 @@
+{
+  "branch_conflict": "TaskWorkspaceError: 分支已存在，拒绝覆盖: task/conflict-test",
+  "dir_conflict": "TaskWorkspaceError: worktree 目录已存在，拒绝覆盖: S:\\cluster\\.state\\worktrees\\dir-conflict",
+  "outside_base": "TaskWorkspaceError: worktree 根只允许 .state/worktrees（收到 S:\\cluster\\.state\\not-worktrees）"
+}

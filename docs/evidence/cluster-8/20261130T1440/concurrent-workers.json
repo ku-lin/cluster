@@ -1,0 +1,77 @@
+{
+  "node_id": "selftest-node",
+  "workers": [
+    {
+      "worker_id": "w-6483a280",
+      "task_id": "t-a3608c46",
+      "status": "done",
+      "cap_id": "skill:selftest-worktree@1.0.0",
+      "pid": 63804,
+      "limits": {
+        "mem_mb": 128,
+        "cpu_s": 10.0,
+        "wall_s": 40.0,
+        "backend": "job-object"
+      },
+      "exit_reason": null,
+      "started_at": 1796020848.6218634,
+      "ended_at": 1796020854.468675,
+      "elapsed_s": 5.847,
+      "error": null
+    },
+    {
+      "worker_id": "w-c087bfd6",
+      "task_id": "t-c5f6edf0",
+      "status": "done",
+      "cap_id": "skill:selftest-worktree@1.0.0",
+      "pid": 61500,
+      "limits": {
+        "mem_mb": 128,
+        "cpu_s": 10.0,
+        "wall_s": 40.0,
+        "backend": "job-object"
+      },
+      "exit_reason": null,
+      "started_at": 1796020848.6354513,
+      "ended_at": 1796020854.5738215,
+      "elapsed_s": 5.938,
+      "error": null
+    },
+    {
+      "worker_id": "w-c3e9474e",
+      "task_id": "t-9e588d75",
+      "status": "running",
+      "cap_id": "skill:selftest-worktree@1.0.0",
+      "pid": 55168,
+      "limits": {
+        "mem_mb": 128,
+        "cpu_s": 10.0,
+        "wall_s": 40.0,
+        "backend": "job-object"
+      },
+      "exit_reason": null,
+      "started_at": 1796020894.6328444,
+      "ended_at": null,
+      "elapsed_s": 2.772,
+      "error": null
+    },
+    {
+      "worker_id": "w-699ebb47",
+      "task_id": "t-f2224286",
+      "status": "running",
+      "cap_id": "skill:selftest-worktree@1.0.0",
+      "pid": 46268,
+      "limits": {
+        "mem_mb": 128,
+        "cpu_s": 10.0,
+        "wall_s": 40.0,
+        "backend": "job-object"
+      },
+      "exit_reason": null,
+      "started_at": 1796020894.6462126,
+      "ended_at": null,
+      "elapsed_s": 2.759,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "role": "router",
+  "text": "任务已提交 t-9404a123（running），8.0s 内未结束；用 tasks 查看后续状态",
+  "ts": 1796019537.7209268,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-9404a123",
+      "cap_id": "skill:selftest-memhog@1.0.0",
+      "node_id": "selftest-node",
+      "status": "running",
+      "output": null,
+      "error": null,
+      "elapsed_ms": null
+    }
+  ],
+  "elapsed_ms": 8271.5
+}

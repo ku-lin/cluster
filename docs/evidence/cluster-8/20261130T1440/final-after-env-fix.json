@@ -1,0 +1,22 @@
+{
+  "role": "router",
+  "text": "任务 t-25d0a0a1 完成 @selftest-node（114.82787132263184ms）：{\"cwd\": \"S:\\\\cluster\\\\.state\\\\worktrees\\\\t-25d0a0a1\", \"branch\": \"task/t-25d0a0a1\", \"artifact\": \"S:\\\\cluster\\\\.state\\\\artifacts\\\\t-25d0a0a1\\\\task.txt\"}",
+  "ts": 1796021530.8954787,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-25d0a0a1",
+      "cap_id": "skill:selftest-worktree@1.0.0",
+      "node_id": "selftest-node",
+      "status": "done",
+      "output": {
+        "cwd": "S:\\cluster\\.state\\worktrees\\t-25d0a0a1",
+        "branch": "task/t-25d0a0a1",
+        "artifact": "S:\\cluster\\.state\\artifacts\\t-25d0a0a1\\task.txt"
+      },
+      "error": null,
+      "elapsed_ms": 114.82787132263184
+    }
+  ],
+  "elapsed_ms": 2600.6
+}

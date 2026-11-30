@@ -1,0 +1,42 @@
+[
+  {
+    "role": "router",
+    "text": "任务 t-9e588d75 完成 @selftest-node（6071.5882778167725ms）：{\"cwd\": \"S:\\\\cluster\\\\.state\\\\worktrees\\\\t-9e588d75\", \"branch\": \"task/t-9e588d75\", \"artifact\": \"S:\\\\cluster\\\\.state\\\\artifacts\\\\t-9e588d75\\\\task.txt\"}",
+    "ts": 1796020902.4737215,
+    "actions": [
+      {
+        "kind": "task",
+        "task_id": "t-9e588d75",
+        "cap_id": "skill:selftest-worktree@1.0.0",
+        "node_id": "selftest-node",
+        "status": "done",
+        "output": {
+          "cwd": "S:\\cluster\\.state\\worktrees\\t-9e588d75",
+          "branch": "task/t-9e588d75",
+          "artifact": "S:\\cluster\\.state\\artifacts\\t-9e588d75\\task.txt"
+        },
+        "error": null,
+        "elapsed_ms": 6071.5882778167725
+      }
+    ],
+    "elapsed_ms": 8012.9
+  },
+  {
+    "role": "router",
+    "text": "任务已提交 t-f2224286（running），8.0s 内未结束；用 tasks 查看后续状态",
+    "ts": 1796020902.7783175,
+    "actions": [
+      {
+        "kind": "task",
+        "task_id": "t-f2224286",
+        "cap_id": "skill:selftest-worktree@1.0.0",
+        "node_id": "selftest-node",
+        "status": "running",
+        "output": null,
+        "error": null,
+        "elapsed_ms": null
+      }
+    ],
+    "elapsed_ms": 8307.0
+  }
+]

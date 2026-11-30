@@ -1,0 +1,32 @@
+{
+  "id": "t-e3760869",
+  "status": "failed",
+  "required_caps": {
+    "cap_ids": [
+      "skill:selftest-memhog@1.0.0"
+    ]
+  },
+  "input": {
+    "mb": 256,
+    "hold_s": 5
+  },
+  "timeout": 30,
+  "created": 1796019485.9048643,
+  "updated": 1796019487.2767868,
+  "node_id": "selftest-node",
+  "worker_id": "w-1dbffdd4",
+  "output": null,
+  "error": "worker_memory_limit: limit=64MB observed=69.6MB backend=job-object",
+  "reason": null,
+  "submitted_by": "orchestrator",
+  "parent": null,
+  "result_log": [
+    {
+      "ts": 1796019487.27679,
+      "node_id": "selftest-node",
+      "status": "failed"
+    }
+  ],
+  "cap_id": "skill:selftest-memhog@1.0.0",
+  "elapsed_ms": 1220.1
+}

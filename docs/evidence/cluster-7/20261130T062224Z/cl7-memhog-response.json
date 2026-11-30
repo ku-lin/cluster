@@ -1,0 +1,18 @@
+{
+  "role": "router",
+  "text": "任务 t-e3760869 失败 @selftest-node：worker_memory_limit: limit=64MB observed=69.6MB backend=job-object",
+  "ts": 1796019487.4904127,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-e3760869",
+      "cap_id": "skill:selftest-memhog@1.0.0",
+      "node_id": "selftest-node",
+      "status": "failed",
+      "output": null,
+      "error": "worker_memory_limit: limit=64MB observed=69.6MB backend=job-object",
+      "elapsed_ms": 1220.1
+    }
+  ],
+  "elapsed_ms": 1635.3
+}

@@ -1,0 +1,18 @@
+{
+  "role": "router",
+  "text": "任务 t-7aed6ecf 失败 @selftest-node：worker_cpu_limit: limit=2.00s observed=2.14s backend=job-object",
+  "ts": 1796019587.0048454,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-7aed6ecf",
+      "cap_id": "skill:selftest-cpuhog@1.0.0",
+      "node_id": "selftest-node",
+      "status": "failed",
+      "output": null,
+      "error": "worker_cpu_limit: limit=2.00s observed=2.14s backend=job-object",
+      "elapsed_ms": 2216.4
+    }
+  ],
+  "elapsed_ms": 2583.6
+}

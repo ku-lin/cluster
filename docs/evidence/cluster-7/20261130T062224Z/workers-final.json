@@ -1,0 +1,23 @@
+{
+  "node_id": "selftest-node",
+  "workers": [
+    {
+      "worker_id": "w-cac3da8f",
+      "task_id": "t-bf20622d",
+      "status": "failed",
+      "cap_id": "skill:selftest-memhog@1.0.0",
+      "pid": 55460,
+      "limits": {
+        "mem_mb": 64,
+        "cpu_s": 2.0,
+        "wall_s": 40.0,
+        "backend": "job-object"
+      },
+      "exit_reason": "worker_memory_limit: limit=64MB observed=69.5MB backend=job-object pids=[55460, 49488]",
+      "started_at": 1796020001.116321,
+      "ended_at": 1796020002.1368484,
+      "elapsed_s": 1.021,
+      "error": "worker_memory_limit: limit=64MB observed=69.5MB backend=job-object pids=[55460, 49488]"
+    }
+  ]
+}

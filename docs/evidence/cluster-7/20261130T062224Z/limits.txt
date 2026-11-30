@@ -1,0 +1,1 @@
+﻿agent cmd: python -m cluster agent --node-id selftest-node --port 17200 --control https://127.0.0.1:18100 --worker-mem-mb 64 --worker-cpu-s 2 (CLUSTER_WORKER_SELFTEST=1)

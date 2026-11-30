@@ -1,0 +1,18 @@
+{
+  "role": "router",
+  "text": "任务 t-bf20622d 失败 @selftest-node：worker_memory_limit: limit=64MB observed=69.5MB backend=job-object pids=[55460, 49488]",
+  "ts": 1796020002.2360196,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-bf20622d",
+      "cap_id": "skill:selftest-memhog@1.0.0",
+      "node_id": "selftest-node",
+      "status": "failed",
+      "output": null,
+      "error": "worker_memory_limit: limit=64MB observed=69.5MB backend=job-object pids=[55460, 49488]",
+      "elapsed_ms": 1020.2
+    }
+  ],
+  "elapsed_ms": 1313.5
+}

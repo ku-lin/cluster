@@ -1,0 +1,44 @@
+[
+  {
+    "role": "router",
+    "text": "任务 t-4fc12244 完成 @selftest-node（6254.981994628906ms）：{\"allocated_mb\": 10, \"chunks\": 5}",
+    "ts": 1796019661.6631312,
+    "actions": [
+      {
+        "kind": "task",
+        "task_id": "t-4fc12244",
+        "cap_id": "skill:selftest-memhog@1.0.0",
+        "node_id": "selftest-node",
+        "status": "done",
+        "output": {
+          "allocated_mb": 10,
+          "chunks": 5
+        },
+        "error": null,
+        "elapsed_ms": 6254.981994628906
+      }
+    ],
+    "elapsed_ms": 7017.1
+  },
+  {
+    "role": "router",
+    "text": "任务 t-5b2fd716 完成 @selftest-node（6254.892110824585ms）：{\"allocated_mb\": 10, \"chunks\": 5}",
+    "ts": 1796019661.7015107,
+    "actions": [
+      {
+        "kind": "task",
+        "task_id": "t-5b2fd716",
+        "cap_id": "skill:selftest-memhog@1.0.0",
+        "node_id": "selftest-node",
+        "status": "done",
+        "output": {
+          "allocated_mb": 10,
+          "chunks": 5
+        },
+        "error": null,
+        "elapsed_ms": 6254.892110824585
+      }
+    ],
+    "elapsed_ms": 7045.7
+  }
+]

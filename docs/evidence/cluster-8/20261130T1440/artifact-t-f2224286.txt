@@ -1,0 +1,2 @@
+﻿task cwd=S:\cluster\.state\worktrees\t-f2224286
+branch=task/t-f2224286

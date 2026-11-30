@@ -1,0 +1,46 @@
+[
+  {
+    "role": "router",
+    "text": "任务 t-b293e069 完成 @selftest-node（90.14511108398438ms）：{\"cwd\": \"S:\\\\cluster\\\\.state\\\\worktrees\\\\t-b293e069\", \"branch\": \"task/t-b293e069\", \"artifact\": \"S:\\\\cluster\\\\.state\\\\artifacts\\\\t-b293e069\\\\task.txt\"}",
+    "ts": 1796020737.728958,
+    "actions": [
+      {
+        "kind": "task",
+        "task_id": "t-b293e069",
+        "cap_id": "skill:selftest-worktree@1.0.0",
+        "node_id": "selftest-node",
+        "status": "done",
+        "output": {
+          "cwd": "S:\\cluster\\.state\\worktrees\\t-b293e069",
+          "branch": "task/t-b293e069",
+          "artifact": "S:\\cluster\\.state\\artifacts\\t-b293e069\\task.txt"
+        },
+        "error": null,
+        "elapsed_ms": 90.14511108398438
+      }
+    ],
+    "elapsed_ms": 1973.6
+  },
+  {
+    "role": "router",
+    "text": "任务 t-2f81bc48 完成 @selftest-node（68.57085227966309ms）：{\"cwd\": \"S:\\\\cluster\\\\.state\\\\worktrees\\\\t-2f81bc48\", \"branch\": \"task/t-2f81bc48\", \"artifact\": \"S:\\\\cluster\\\\.state\\\\artifacts\\\\t-2f81bc48\\\\task.txt\"}",
+    "ts": 1796020738.0477793,
+    "actions": [
+      {
+        "kind": "task",
+        "task_id": "t-2f81bc48",
+        "cap_id": "skill:selftest-worktree@1.0.0",
+        "node_id": "selftest-node",
+        "status": "done",
+        "output": {
+          "cwd": "S:\\cluster\\.state\\worktrees\\t-2f81bc48",
+          "branch": "task/t-2f81bc48",
+          "artifact": "S:\\cluster\\.state\\artifacts\\t-2f81bc48\\task.txt"
+        },
+        "error": null,
+        "elapsed_ms": 68.57085227966309
+      }
+    ],
+    "elapsed_ms": 2282.8
+  }
+]
