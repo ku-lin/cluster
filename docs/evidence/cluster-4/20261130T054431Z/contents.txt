@@ -1,0 +1,4 @@
+win manual.txt: win-version
+win manual2.txt: win-two
+kali manual.txt: win-version
+kali manual2.txt: kali-two

@@ -1,0 +1,11 @@
+{
+  "request": {
+    "control": "127.0.0.1:18100",
+    "tls_dir": ".state/tls",
+    "cert_name": "win"
+  },
+  "status": 400,
+  "response": {
+    "error": "控制面地址必须是 http:// 或 https:// 开头的完整 URL"
+  }
+}

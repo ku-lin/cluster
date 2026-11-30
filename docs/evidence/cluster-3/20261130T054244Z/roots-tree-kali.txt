@@ -1,0 +1,3 @@
+﻿/home/kali/cluster-test/workspaces/roots-check-custom/notes/hello.txt 33
+/home/kali/cluster-test/workspaces/roots-check-custom/README.md 273
+/home/kali/cluster-test/workspaces/roots-check-custom/tasks.json 122

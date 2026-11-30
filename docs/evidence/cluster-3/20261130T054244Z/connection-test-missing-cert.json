@@ -1,0 +1,11 @@
+{
+  "request": {
+    "control": "https://127.0.0.1:18100",
+    "tls_dir": ".state/tls",
+    "cert_name": "nope"
+  },
+  "status": 400,
+  "response": {
+    "error": "证书文件不存在: .state\\tls\\nope.crt, .state\\tls\\nope.key"
+  }
+}

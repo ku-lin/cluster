@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "response": {
+    "control": "https://127.0.0.1:18100",
+    "tls": {
+      "dir": ".state/tls",
+      "cert_name": "win",
+      "enabled": true
+    },
+    "saved": true,
+    "saved_path": "S:\\cluster\\.state\\ui\\connection.json",
+    "saved_at": "2026-11-30T13:42:46+0800",
+    "rtt_ms": 21.2
+  }
+}

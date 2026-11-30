@@ -1,0 +1,18 @@
+{
+  "request": {
+    "control": "https://127.0.0.1:18100",
+    "tls_dir": ".state/tls",
+    "cert_name": "win"
+  },
+  "status": 200,
+  "response": {
+    "ok": true,
+    "control": "https://127.0.0.1:18100",
+    "rtt_ms": 24.0,
+    "tls": {
+      "dir": ".state/tls",
+      "cert_name": "win",
+      "enabled": true
+    }
+  }
+}

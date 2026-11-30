@@ -1,0 +1,11 @@
+{
+  "request": {
+    "control": "https://127.0.0.1:19999",
+    "tls_dir": ".state/tls",
+    "cert_name": "win"
+  },
+  "status": 400,
+  "response": {
+    "error": "控制面不可达或证书不匹配: HttpError: unreachable https://127.0.0.1:19999/control/health: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"
+  }
+}

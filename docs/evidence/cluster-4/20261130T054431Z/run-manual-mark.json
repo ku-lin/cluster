@@ -1,0 +1,161 @@
+{
+  "run": {
+    "id": "sync-421927fe",
+    "workspace": "verify-1130",
+    "status": "done",
+    "policy": "newest",
+    "created": 1796016904.7864883,
+    "updated": 1796016905.0762086,
+    "finished": 1796016905.0761702,
+    "attempt": 1,
+    "parent_run": null,
+    "defer_conflicts": true,
+    "nodes": {
+      "kali-node": {
+        "node_id": "kali-node",
+        "os": "linux",
+        "root": "~/cluster-test/workspaces/verify-1130",
+        "status": "ready",
+        "manifest_files": 7,
+        "written": 0,
+        "unchanged": 0,
+        "errors": [],
+        "skipped": [],
+        "exists": true
+      },
+      "win-node": {
+        "node_id": "win-node",
+        "os": "windows",
+        "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+        "status": "ready",
+        "manifest_files": 7,
+        "written": 0,
+        "unchanged": 0,
+        "errors": [],
+        "skipped": [],
+        "exists": true
+      }
+    },
+    "items": [
+      {
+        "path": "README.md",
+        "status": "in_sync",
+        "sha_by_node": {
+          "kali-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb",
+          "win-node": "4520037f717abc1af87f12f44b11f1105c2e7d21cb1b43e62171e54ae91bddcb"
+        },
+        "size": 273,
+        "from": null,
+        "to": [],
+        "error": null
+      },
+      {
+        "path": "blocked.txt",
+        "status": "in_sync",
+        "sha_by_node": {
+          "kali-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e",
+          "win-node": "e9725ca4b4f5ba7d22ef15e225a7f692c93f2a60ceb729edd8869e037096303e"
+        },
+        "size": 9,
+        "from": null,
+        "to": [],
+        "error": null
+      },
+      {
+        "path": "conflict.txt",
+        "status": "in_sync",
+        "sha_by_node": {
+          "kali-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52",
+          "win-node": "abb663afc99eb656dc970febc86d8c00b8ab7c5294147a7d4c9249f3348a8d52"
+        },
+        "size": 10,
+        "from": null,
+        "to": [],
+        "error": null
+      },
+      {
+        "path": "manual.txt",
+        "status": "in_sync",
+        "sha_by_node": {
+          "kali-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164",
+          "win-node": "f2da0929b5cbe7489f03bc6d799d1e9ec333a2ae2bb11e7b3ce9c3d400f19164"
+        },
+        "size": 12,
+        "from": null,
+        "to": [],
+        "error": null
+      },
+      {
+        "path": "manual2.txt",
+        "status": "conflict",
+        "sha_by_node": {
+          "kali-node": "a0a303d1262368d931ede0108acb66aa40850a93c286da08074c4b200a39cb6e",
+          "win-node": "8fc8264551355a2ba2e9daa1155e96ac03dc5b98ba30d3ea3d39dcd2ac42d002"
+        },
+        "size": 9,
+        "from": "kali-node",
+        "to": [],
+        "error": null,
+        "resolution": "manual"
+      },
+      {
+        "path": "notes/hello.txt",
+        "status": "in_sync",
+        "sha_by_node": {
+          "kali-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+          "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+        },
+        "size": 33,
+        "from": null,
+        "to": [],
+        "error": null
+      },
+      {
+        "path": "tasks.json",
+        "status": "in_sync",
+        "sha_by_node": {
+          "kali-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438",
+          "win-node": "369087e182c0a73f03c8fc404400e41516b2fa56cd1eda6b72252b18f7412438"
+        },
+        "size": 121,
+        "from": null,
+        "to": [],
+        "error": null
+      }
+    ],
+    "conflicts": [
+      {
+        "path": "manual2.txt",
+        "sha_by_node": {
+          "kali-node": "a0a303d1262368d931ede0108acb66aa40850a93c286da08074c4b200a39cb6e",
+          "win-node": "8fc8264551355a2ba2e9daa1155e96ac03dc5b98ba30d3ea3d39dcd2ac42d002"
+        },
+        "mtime_by_node": {
+          "kali-node": 1796016904521951324,
+          "win-node": 1796016904257364000
+        },
+        "winner": "kali-node",
+        "policy": "newest",
+        "resolved": true,
+        "resolution": "manual",
+        "resolved_by": "manual",
+        "resolved_at": 1796016908.8037405
+      }
+    ],
+    "counts": {
+      "files": 7,
+      "in_sync": 6,
+      "copied": 0,
+      "conflicts": 1,
+      "failed": 0
+    },
+    "error": "有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+    "log": [
+      "13:35:04 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+      "13:35:05 文件 7 个：同步 7，待复制 0，冲突 1",
+      "13:35:05 有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+      "13:35:05 结束: partial 复制 0 失败 0",
+      "13:35:08 冲突 manual2.txt 标记为手工合并（不覆盖任何一侧）"
+    ]
+  }
+}

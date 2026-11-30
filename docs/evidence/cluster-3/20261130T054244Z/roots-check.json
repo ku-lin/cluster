@@ -1,0 +1,34 @@
+{
+  "name": "roots-check",
+  "created": 1796017263.2119393,
+  "policy": "newest",
+  "roots": {
+    "win-node": "S:\\cluster\\.state\\workspaces\\roots-check-custom",
+    "kali-node": "~/cluster-test/workspaces/roots-check-custom"
+  },
+  "seeded": true,
+  "last_run": "sync-e3c192c7",
+  "last_status": "done",
+  "seed": {
+    "ok": true,
+    "node_id": "win-node",
+    "root": "S:\\cluster\\.state\\workspaces\\roots-check-custom",
+    "files": [
+      {
+        "path": "S:\\cluster\\.state\\workspaces\\roots-check-custom\\README.md",
+        "ok": true,
+        "error": null
+      },
+      {
+        "path": "S:\\cluster\\.state\\workspaces\\roots-check-custom\\tasks.json",
+        "ok": true,
+        "error": null
+      },
+      {
+        "path": "S:\\cluster\\.state\\workspaces\\roots-check-custom\\notes\\hello.txt",
+        "ok": true,
+        "error": null
+      }
+    ]
+  }
+}

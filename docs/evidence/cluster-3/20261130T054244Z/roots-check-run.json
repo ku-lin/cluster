@@ -1,0 +1,98 @@
+{
+  "run": {
+    "id": "sync-e3c192c7",
+    "workspace": "roots-check",
+    "status": "done",
+    "policy": "newest",
+    "created": 1796017263.8839967,
+    "updated": 1796017264.9523957,
+    "finished": 1796017264.9522686,
+    "attempt": 1,
+    "parent_run": null,
+    "defer_conflicts": false,
+    "nodes": {
+      "kali-node": {
+        "node_id": "kali-node",
+        "os": "linux",
+        "root": "~/cluster-test/workspaces/roots-check-custom",
+        "status": "ready",
+        "manifest_files": 0,
+        "written": 3,
+        "unchanged": 0,
+        "errors": [],
+        "skipped": [],
+        "exists": false
+      },
+      "win-node": {
+        "node_id": "win-node",
+        "os": "windows",
+        "root": "S:\\cluster\\.state\\workspaces\\roots-check-custom",
+        "status": "ready",
+        "manifest_files": 3,
+        "written": 0,
+        "unchanged": 0,
+        "errors": [],
+        "skipped": [],
+        "exists": true
+      }
+    },
+    "items": [
+      {
+        "path": "README.md",
+        "status": "copied",
+        "sha_by_node": {
+          "win-node": "8014ae7afece488d3202b56caaea013c66bf66efcc7393a05bb9ab223596a2f2"
+        },
+        "size": 273,
+        "from": "win-node",
+        "to": [
+          "kali-node"
+        ],
+        "error": null
+      },
+      {
+        "path": "notes/hello.txt",
+        "status": "copied",
+        "sha_by_node": {
+          "win-node": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+        },
+        "size": 33,
+        "from": "win-node",
+        "to": [
+          "kali-node"
+        ],
+        "error": null
+      },
+      {
+        "path": "tasks.json",
+        "status": "copied",
+        "sha_by_node": {
+          "win-node": "78dda9349b39e95f8d34bcbd9f4c026a6783a94788c2cc9ced285d7403bafe47"
+        },
+        "size": 122,
+        "from": "win-node",
+        "to": [
+          "kali-node"
+        ],
+        "error": null
+      }
+    ],
+    "conflicts": [],
+    "counts": {
+      "files": 3,
+      "in_sync": 0,
+      "copied": 3,
+      "conflicts": 0,
+      "failed": 0
+    },
+    "error": null,
+    "log": [
+      "13:41:03 目标节点 ['kali-node', 'win-node']（已知 2，离线 0）",
+      "13:41:04 文件 3 个：同步 0，待复制 3，冲突 0",
+      "13:41:04 复制 README.md win-node -> ['kali-node']",
+      "13:41:04 复制 notes/hello.txt win-node -> ['kali-node']",
+      "13:41:04 复制 tasks.json win-node -> ['kali-node']",
+      "13:41:04 结束: done 复制 3 失败 0"
+    ]
+  }
+}

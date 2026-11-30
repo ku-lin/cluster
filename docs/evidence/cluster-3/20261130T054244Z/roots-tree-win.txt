@@ -1,0 +1,3 @@
+﻿S:\cluster\.state\workspaces\roots-check-custom\README.md 273
+S:\cluster\.state\workspaces\roots-check-custom\tasks.json 122
+S:\cluster\.state\workspaces\roots-check-custom\notes\hello.txt 33
