@@ -1,0 +1,7 @@
+﻿
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+0.0.0.0          18310         58680
+
+
+

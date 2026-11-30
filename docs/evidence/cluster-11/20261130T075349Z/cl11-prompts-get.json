@@ -1,0 +1,29 @@
+{
+  "role": "router",
+  "text": "任务 t-70024fcf 完成 @mcpfull-node（61.33103370666504ms）：{\"description\": \"greeting prompt\", \"messages\": [{\"role\": \"user\", \"content\": {\"type\": \"text\", \"text\": \"Hello cluster\"}}]}",
+  "ts": 1796025147.7655299,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-70024fcf",
+      "cap_id": "mcp:full/prompts@1.0.0",
+      "node_id": "mcpfull-node",
+      "status": "done",
+      "output": {
+        "description": "greeting prompt",
+        "messages": [
+          {
+            "role": "user",
+            "content": {
+              "type": "text",
+              "text": "Hello cluster"
+            }
+          }
+        ]
+      },
+      "error": null,
+      "elapsed_ms": 61.33103370666504
+    }
+  ],
+  "elapsed_ms": 718.0
+}

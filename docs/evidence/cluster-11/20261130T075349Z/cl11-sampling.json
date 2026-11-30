@@ -1,0 +1,23 @@
+{
+  "role": "router",
+  "text": "任务 t-42e38f49 完成 @mcpfull-node（61.55562400817871ms）：[{\"type\": \"text\", \"text\": \"sampled: cluster-mock-sampling: hello-sampling\"}]",
+  "ts": 1796025148.4510024,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-42e38f49",
+      "cap_id": "mcp:full/sampling@1.0.0",
+      "node_id": "mcpfull-node",
+      "status": "done",
+      "output": [
+        {
+          "type": "text",
+          "text": "sampled: cluster-mock-sampling: hello-sampling"
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 61.55562400817871
+    }
+  ],
+  "elapsed_ms": 672.0
+}

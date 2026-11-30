@@ -1,0 +1,26 @@
+{
+  "role": "router",
+  "text": "任务 t-2160b839 完成 @mcpfull-node（70.97768783569336ms）：{\"contents\": [{\"uri\": \"test://hello\", \"mimeType\": \"text/plain\", \"text\": \"hello resource\"}]}",
+  "ts": 1796025147.0441334,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-2160b839",
+      "cap_id": "mcp:full/resources@1.0.0",
+      "node_id": "mcpfull-node",
+      "status": "done",
+      "output": {
+        "contents": [
+          {
+            "uri": "test://hello",
+            "mimeType": "text/plain",
+            "text": "hello resource"
+          }
+        ]
+      },
+      "error": null,
+      "elapsed_ms": 70.97768783569336
+    }
+  ],
+  "elapsed_ms": 983.9
+}

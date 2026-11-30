@@ -1,0 +1,10 @@
+[watchdog-node2] registered to https://127.0.0.1:18300 with 9 caps
+[agent:watchdog-node2] listening on https://0.0.0.0:17401 (advertise https://127.0.0.1:17401) caps=9 plugins=8 errors=0
+[watchdog-node2] watchdog kill task=t-a660b891 worker=w-05d399b1: watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=36816 pids=[36816, 55648]
+[watchdog-node2] report event -> https://127.0.0.1:18300 failed: HTTP 500 https://127.0.0.1:18300/control/events: {"error": "AttributeError: 'ControlNode' object has no attribute '_lock'"}
+[watchdog-node2] task t-a660b891 failed cap=skill:selftest-stuck@1.0.0 worker=w-05d399b1 pid=36816 ms=3420.9 limits={'mem_mb': 128, 'cpu_s': 10.0, 'wall_s': 40.0, 'backend': 'job-object'} exit_reason=watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=36816 pids=[36816, 55648] error=watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=36816 pids=[36816, 55648]
+[watchdog-node2] registered to https://127.0.0.1:18300 with 9 caps
+[agent:watchdog-node2] listening on https://0.0.0.0:17401 (advertise https://127.0.0.1:17401) caps=9 plugins=8 errors=0
+[watchdog-node2] watchdog kill task=t-e4c5489a worker=w-cacf4aeb: watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=66664 pids=[66664, 49740]
+[watchdog-node2] task t-e4c5489a failed cap=skill:selftest-stuck@1.0.0 worker=w-cacf4aeb pid=66664 ms=4230.1 limits={'mem_mb': 128, 'cpu_s': 10.0, 'wall_s': 40.0, 'backend': 'job-object'} exit_reason=watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=66664 pids=[66664, 49740] error=watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=66664 pids=[66664, 49740]
+[watchdog-node2] task t-b3b7c8a9 done cap=skill:selftest-cpuhog@1.0.0 worker=w-82144da4 pid=59232 ms=2000.0042915344238 limits={'mem_mb': 128, 'cpu_s': 10.0, 'wall_s': 40.0, 'backend': 'job-object'} exit_reason=None error=None

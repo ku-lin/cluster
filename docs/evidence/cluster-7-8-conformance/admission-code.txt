@@ -1,0 +1,10 @@
+﻿from .policy import AdmissionPolicy, admission_ok
+self.workers: dict[str, Worker] = {}
+for worker in self.workers.values():
+active = sum(1 for w in self.workers.values() if w.status in ("starting", "running"))
+"max_workers": self.policy.max_workers,
+"max_workers": self.policy.max_workers,
+ok, reason = admission_ok(self.metrics, self.policy)
+self.workers[worker.worker_id] = worker
+"workers": len(self.workers),
+return 200, {"node_id": self.node_id, "workers": [w.to_dict() for w in self.workers.values()]}

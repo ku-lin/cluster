@@ -1,0 +1,8 @@
+﻿S:/cluster/.state/testrepo              d6427db [main]
+S:/cluster/.state/worktrees/t-085349cb  d6427db [task/t-085349cb]
+S:/cluster/.state/worktrees/t-25d0a0a1  d6427db [task/t-25d0a0a1]
+S:/cluster/.state/worktrees/t-2f81bc48  d6427db [task/t-2f81bc48]
+S:/cluster/.state/worktrees/t-a3608c46  d6427db [task/t-a3608c46]
+S:/cluster/.state/worktrees/t-b293e069  d6427db [task/t-b293e069]
+S:/cluster/.state/worktrees/t-c5f6edf0  d6427db [task/t-c5f6edf0]
+S:/cluster/.state/worktrees/t-f2224286  d6427db [task/t-f2224286]

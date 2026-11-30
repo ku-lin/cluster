@@ -1,0 +1,6 @@
+[control:udp-router] listening on https://0.0.0.0:18320 peers=[]
+[control:udp-router] metrics udp listening on 0.0.0.0:18310
+[control:udp-router] listening on https://0.0.0.0:18320 peers=[]
+[control:udp-router] metrics udp listening on 0.0.0.0:18310
+[control:udp-router] listening on https://0.0.0.0:18320 peers=[]
+[control:udp-router] metrics udp listening on 0.0.0.0:18310

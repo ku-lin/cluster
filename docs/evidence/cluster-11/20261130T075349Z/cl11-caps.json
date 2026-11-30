@@ -1,0 +1,117 @@
+[
+  {
+    "agent_id": "mcp:full/echo@1.0.0",
+    "cap_id": "mcp:full/echo@1.0.0",
+    "node_id": "mcpfull-node",
+    "kind": "mcp",
+    "name": "full/echo",
+    "version": "1.0.0",
+    "description": "echo text",
+    "tool": "echo",
+    "tags": [
+      "demo",
+      "mcp",
+      "full"
+    ],
+    "status": "idle",
+    "health": "ready",
+    "cost_model": {
+      "est_cpu_ms": 10,
+      "est_mem_mb": 48
+    },
+    "current_task": null,
+    "node_os": "windows"
+  },
+  {
+    "agent_id": "mcp:full/prompts@1.0.0",
+    "cap_id": "mcp:full/prompts@1.0.0",
+    "node_id": "mcpfull-node",
+    "kind": "mcp",
+    "name": "full/prompts",
+    "version": "1.0.0",
+    "description": "MCP prompts/list 或 prompts/get（args.op=list|get）",
+    "tool": "prompts",
+    "tags": [
+      "demo",
+      "mcp",
+      "full"
+    ],
+    "status": "idle",
+    "health": "ready",
+    "cost_model": {
+      "est_cpu_ms": 10,
+      "est_mem_mb": 48
+    },
+    "current_task": null,
+    "node_os": "windows"
+  },
+  {
+    "agent_id": "mcp:full/resources@1.0.0",
+    "cap_id": "mcp:full/resources@1.0.0",
+    "node_id": "mcpfull-node",
+    "kind": "mcp",
+    "name": "full/resources",
+    "version": "1.0.0",
+    "description": "MCP resources/list 或 resources/read（args.op=list|read）",
+    "tool": "resources",
+    "tags": [
+      "demo",
+      "mcp",
+      "full"
+    ],
+    "status": "idle",
+    "health": "ready",
+    "cost_model": {
+      "est_cpu_ms": 10,
+      "est_mem_mb": 48
+    },
+    "current_task": null,
+    "node_os": "windows"
+  },
+  {
+    "agent_id": "mcp:full/sample@1.0.0",
+    "cap_id": "mcp:full/sample@1.0.0",
+    "node_id": "mcpfull-node",
+    "kind": "mcp",
+    "name": "full/sample",
+    "version": "1.0.0",
+    "description": "ask client host to sample a message",
+    "tool": "sample",
+    "tags": [
+      "demo",
+      "mcp",
+      "full"
+    ],
+    "status": "idle",
+    "health": "ready",
+    "cost_model": {
+      "est_cpu_ms": 10,
+      "est_mem_mb": 48
+    },
+    "current_task": null,
+    "node_os": "windows"
+  },
+  {
+    "agent_id": "mcp:full/sampling@1.0.0",
+    "cap_id": "mcp:full/sampling@1.0.0",
+    "node_id": "mcpfull-node",
+    "kind": "mcp",
+    "name": "full/sampling",
+    "version": "1.0.0",
+    "description": "MCP sampling/createMessage 的本机 host 钩子",
+    "tool": "sampling",
+    "tags": [
+      "demo",
+      "mcp",
+      "full"
+    ],
+    "status": "idle",
+    "health": "ready",
+    "cost_model": {
+      "est_cpu_ms": 10,
+      "est_mem_mb": 48
+    },
+    "current_task": null,
+    "node_os": "windows"
+  }
+]

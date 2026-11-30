@@ -1,0 +1,27 @@
+# MCP full-capability test plugin: tools + resources + prompts + sampling
+name: full
+version: "1.0.0"
+description: "MCP full test server (tools/resources/prompts/sampling)"
+command: ["python", "examples/mcp_full_server.py"]
+startup_timeout: 30
+tags: ["demo", "mcp", "full"]
+cost_model:
+  est_cpu_ms: 10
+  est_mem_mb: 48
+requirements:
+  os: ["windows", "linux"]
+tools:
+  - name: echo
+    description: "echo text"
+    input_schema:
+      type: object
+      properties:
+        text:
+          type: string
+  - name: sample
+    description: "ask client host to sample a message"
+    input_schema:
+      type: object
+      properties:
+        text:
+          type: string

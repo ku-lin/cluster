@@ -1,0 +1,18 @@
+{
+  "role": "router",
+  "text": "任务 t-6b0ead8f 失败 @mcpfull-node：resources op 只支持 list/read: write",
+  "ts": 1796025172.8123968,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-6b0ead8f",
+      "cap_id": "mcp:full/resources@1.0.0",
+      "node_id": "mcpfull-node",
+      "status": "failed",
+      "output": null,
+      "error": "resources op 只支持 list/read: write",
+      "elapsed_ms": 63.47918510437012
+    }
+  ],
+  "elapsed_ms": 726.7
+}

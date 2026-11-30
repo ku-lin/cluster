@@ -1,0 +1,27 @@
+{
+  "role": "router",
+  "text": "任务 t-3968ea0e 完成 @mcpfull-node（67.7335262298584ms）：{\"resources\": [{\"uri\": \"test://hello\", \"name\": \"hello\", \"mimeType\": \"text/plain\", \"description\": \"hello resource\"}]}",
+  "ts": 1796025146.032216,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-3968ea0e",
+      "cap_id": "mcp:full/resources@1.0.0",
+      "node_id": "mcpfull-node",
+      "status": "done",
+      "output": {
+        "resources": [
+          {
+            "uri": "test://hello",
+            "name": "hello",
+            "mimeType": "text/plain",
+            "description": "hello resource"
+          }
+        ]
+      },
+      "error": null,
+      "elapsed_ms": 67.7335262298584
+    }
+  ],
+  "elapsed_ms": 704.9
+}

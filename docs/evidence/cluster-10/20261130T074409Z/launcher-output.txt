@@ -1,0 +1,22 @@
+[3rep] ctl-a -> https://127.0.0.1:18200 peers=18201,18202
+[3rep] ctl-b -> https://127.0.0.1:18201 peers=18200,18202
+[3rep] ctl-c -> https://127.0.0.1:18202 peers=18200,18201
+[3rep] agent -> https://127.0.0.1:17500
+[3rep] listeners:
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+0.0.0.0          17500         56420
+0.0.0.0          18200         63664
+0.0.0.0          18201         37944
+0.0.0.0          18202         65196
+
+
+[3rep] health (control/state quorum):
+  :18200 router ctl-a peers=['https://127.0.0.1:18201', 'https://127.0.0.1:18202'] quorum=2 policy={'cpu_percent_max': 92.0, 'mem_percent_max': 92.0, 'net_bytes_per_sec_max': 0, 'max_workers': 4}
+  :18200 
+  :18201 router ctl-b peers=['https://127.0.0.1:18200', 'https://127.0.0.1:18202'] quorum=2 policy={'cpu_percent_max': 92.0, 'mem_percent_max': 92.0, 'net_bytes_per_sec_max': 0, 'max_workers': 4}
+  :18201 
+  :18202 router ctl-c peers=['https://127.0.0.1:18200', 'https://127.0.0.1:18201'] quorum=2 policy={'cpu_percent_max': 92.0, 'mem_percent_max': 92.0, 'net_bytes_per_sec_max': 0, 'max_workers': 4}
+  :18202 
+[3rep] done. To kill one replica: Stop-Process -Id (Get-NetTCPConnection -LocalPort 18201 -State Listen).OwningProcess -Force

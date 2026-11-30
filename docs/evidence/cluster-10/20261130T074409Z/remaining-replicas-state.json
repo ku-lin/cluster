@@ -1,0 +1,67 @@
+{
+  "18200": {
+    "router": {
+      "node_id": "ctl-a",
+      "url": "https://0.0.0.0:18200",
+      "peers": [
+        "https://127.0.0.1:18201",
+        "https://127.0.0.1:18202"
+      ],
+      "quorum": 2,
+      "uptime_s": 97.9,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    },
+    "quorum": 2,
+    "tasks": [
+      "t-7cb96e4d",
+      "t-6b0ee18a"
+    ],
+    "dispatch_log": [
+      {
+        "task": "t-7cb96e4d",
+        "event": "dispatched",
+        "node": "node-3rep",
+        "worker": "w-6a44c142",
+        "cap": "skill:uppercase@1.0.0",
+        "router": "ctl-a"
+      },
+      {
+        "task": "t-6b0ee18a",
+        "event": "dispatched",
+        "node": "node-3rep",
+        "worker": "w-5e4400ed",
+        "cap": "skill:uppercase@1.0.0",
+        "router": "ctl-a"
+      }
+    ]
+  },
+  "18202": {
+    "router": {
+      "node_id": "ctl-c",
+      "url": "https://0.0.0.0:18202",
+      "peers": [
+        "https://127.0.0.1:18200",
+        "https://127.0.0.1:18201"
+      ],
+      "quorum": 2,
+      "uptime_s": 97.7,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    },
+    "quorum": 2,
+    "tasks": [
+      "t-7cb96e4d",
+      "t-6b0ee18a"
+    ],
+    "dispatch_log": []
+  }
+}

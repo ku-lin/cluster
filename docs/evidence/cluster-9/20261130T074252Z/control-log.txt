@@ -1,0 +1,6 @@
+[control:watchdog-router] listening on https://0.0.0.0:18300 peers=[]
+[control:watchdog-router] {'task': 't-a660b891', 'event': 'dispatched', 'node': 'watchdog-node2', 'worker': 'w-05d399b1', 'cap': 'skill:selftest-stuck@1.0.0', 'router': 'watchdog-router'}
+[control:watchdog-router] listening on https://0.0.0.0:18300 peers=[]
+[control:watchdog-router] {'task': 't-e4c5489a', 'event': 'dispatched', 'node': 'watchdog-node2', 'worker': 'w-cacf4aeb', 'cap': 'skill:selftest-stuck@1.0.0', 'router': 'watchdog-router'}
+[control:watchdog-router] event {'task': 't-e4c5489a', 'event': 'watchdog-killed', 'worker': 'w-cacf4aeb', 'node': 'watchdog-node2', 'reason': 'watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=66664 pids=[66664, 49740]', 'ts': 1796023214.1688166}
+[control:watchdog-router] {'task': 't-b3b7c8a9', 'event': 'dispatched', 'node': 'watchdog-node2', 'worker': 'w-82144da4', 'cap': 'skill:selftest-cpuhog@1.0.0', 'router': 'watchdog-router'}
