@@ -187,7 +187,8 @@ class SyncEngine:
         return {**record, "roots": self.roots_for(record)}
 
     # ------------------------------------------------------------ 同步
-    def start_sync(self, name: str, policy: str | None = None, parent_run: str | None = None) -> dict:
+    def start_sync(self, name: str, policy: str | None = None, parent_run: str | None = None,
+                   defer_conflicts: bool = False) -> dict:
         if name not in self.workspaces:
             raise WorkspaceError(f"没有这个工作区: {name}")
         run = {
@@ -200,6 +201,7 @@ class SyncEngine:
             "finished": None,
             "attempt": 1,
             "parent_run": parent_run,
+            "defer_conflicts": bool(defer_conflicts),
             "nodes": {},
             "items": [],
             "conflicts": [],
@@ -322,13 +324,15 @@ class SyncEngine:
                 continue
             source = self._pick_source(run, present, ready)
             if len(shas) > 1:
+                defer = bool(run.get("defer_conflicts"))
                 conflict = {
                     "path": path,
                     "sha_by_node": item["sha_by_node"],
                     "mtime_by_node": {nid: item["mtime_ns"] for nid, item in present.items()},
                     "winner": source,
                     "policy": run["policy"],
-                    "resolved": True,
+                    "resolved": not defer,
+                    "resolution": "pending" if defer else "auto:" + str(source),
                 }
                 conflicts.append(conflict)
                 run["counts"]["conflicts"] += 1
@@ -336,8 +340,9 @@ class SyncEngine:
             else:
                 item["status"] = "missing_on_some"
             item["from"] = source
-            item["to"] = [nid for nid in ready if nid != source and present.get(source, {}).get("sha256") !=
-                          present.get(nid, {}).get("sha256")]
+            item["to"] = [] if run.get("defer_conflicts") and len(shas) > 1 else [
+                nid for nid in ready if nid != source and present.get(source, {}).get("sha256") !=
+                present.get(nid, {}).get("sha256")]
             items.append(item)
 
         run["conflicts"] = conflicts
@@ -353,8 +358,12 @@ class SyncEngine:
         for item in items:
             if item["error"]:
                 item["status"] = "failed"
+        pending_conflicts = [c for c in conflicts if not c.get("resolved")]
+        if pending_conflicts:
+            run["error"] = f"有 {len(pending_conflicts)} 个冲突待处理（保留哪一侧 / 手工合并）"
+            self._log(run, run["error"])
         if run["status"] == "running":
-            if run["counts"]["failed"] == 0 and not any(row["status"] == TERMINAL_BAD[1] for row in run["nodes"].values()):
+            if run["counts"]["failed"] == 0 and not pending_conflicts and not any(row["status"] == TERMINAL_BAD[1] for row in run["nodes"].values()):
                 run["status"] = "done"
             else:
                 run["status"] = "partial"
@@ -419,14 +428,80 @@ class SyncEngine:
             return f"{root.rstrip(chr(92))}\\{rel.replace('/', chr(92))}"
         return f"{root.rstrip('/')}/{rel}"
 
+    # ------------------------------------------------------------ 冲突裁决
+    def resolve(self, run_id: str, path: str, keep: str) -> dict:
+        """人工处理冲突：keep=<node> 用该节点版本覆盖其他节点；keep=manual 只标记手工合并。"""
+        run = self.runs.get(run_id)
+        if not run:
+            raise WorkspaceError(f"没有这次同步: {run_id}")
+        if run["status"] == "running":
+            raise WorkspaceError("这次同步还在跑，先等它结束")
+        conflict = next((c for c in run.get("conflicts") or [] if c.get("path") == path), None)
+        if conflict is None:
+            raise WorkspaceError(f"这次同步没有冲突文件: {path}")
+        keep = (keep or "").strip()
+        if keep != "manual" and keep not in (conflict.get("sha_by_node") or {}):
+            raise WorkspaceError(f"保留方必须是冲突节点之一或 manual: {keep}")
+        if keep != "manual" and str(conflict.get("resolution") or "").startswith("auto:") and keep != conflict.get("winner"):
+            raise WorkspaceError("这轮已自动裁决并把落败方覆盖了；要选择保留哪一侧，请用 defer_conflicts 重新同步后再处理")
+        item = next((i for i in run.get("items") or [] if i.get("path") == path), None)
+        now = time.time()
+        if keep == "manual":
+            conflict.update({"resolution": "manual", "resolved": True, "resolved_by": "manual", "resolved_at": now})
+            if item is not None:
+                item["status"] = "conflict"
+                item["resolution"] = "manual"
+            run["status"] = "done" if not any(not c.get("resolved") for c in run.get("conflicts") or []) else "partial"
+            self._log(run, f"冲突 {path} 标记为手工合并（不覆盖任何一侧）")
+            with self._lock:
+                self._save()
+            return run
+        ready = [nid for nid, row in run["nodes"].items() if row.get("status") == "ready"]
+        targets = [nid for nid in ready if nid != keep]
+        if not targets:
+            raise WorkspaceError(f"没有可写入的目标节点（保留 {keep}）")
+        if item is None:
+            raise WorkspaceError(f"冲突缺少逐文件条目: {path}")
+        apply_item = {
+            "path": path,
+            "status": "conflict",
+            "sha_by_node": dict(conflict.get("sha_by_node") or {}),
+            "size": item.get("size") or 0,
+            "from": keep,
+            "to": targets,
+            "error": None,
+        }
+        self._apply(run, [apply_item], ready)
+        conflict.update({
+            "winner": keep,
+            "resolved_by": "manual",
+            "resolved_at": now,
+            "resolved": True,
+            "resolution": "keep:" + keep if not apply_item.get("error") else "failed",
+        })
+        item.update({"from": keep, "to": targets, "error": apply_item.get("error"), "resolution": "keep:" + keep})
+        run["counts"]["copied"] = sum(row.get("written", 0) for row in run["nodes"].values())
+        run["counts"]["failed"] = sum(1 for row in run.get("items") or [] if row.get("error"))
+        run["status"] = "done" if run["counts"]["failed"] == 0 and not any(not c.get("resolved") for c in run.get("conflicts") or []) else "partial"
+        run["updated"] = time.time()
+        run["finished"] = time.time()
+        self._log(run, f"冲突 {path} 人工保留 {keep} -> {targets}（{run['status']}）")
+        with self._lock:
+            self._save()
+        return run
+
     # ------------------------------------------------------------ 重试
-    def retry(self, run_id: str) -> dict:
+    def retry(self, run_id: str, node_id: str | None = None) -> dict:
         run = self.runs.get(run_id)
         if not run:
             raise WorkspaceError(f"没有这次同步: {run_id}")
         if run["status"] == "running":
             raise WorkspaceError("这次同步还在跑，先等它结束")
         failing = [item for item in run["items"] if item.get("error") or item["status"] == "missing_on_some"]
+        if node_id:
+            failing = [item for item in failing if node_id in (item.get("to") or []) or item.get("from") == node_id]
+            if not failing and run["status"] != "failed":
+                raise WorkspaceError(f"{node_id} 没有可重试的失败项")
         if not failing:
             # 节点级失败（例如离线导致"可用节点不足"）没有逐文件失败项。
             # 这时重试的正确动作是带着新清单重跑一轮，而不是拒绝——否则节点恢复后无法从面板重试。

@@ -11,10 +11,10 @@
 
 | 位置 | 内容 |
 | --- | --- |
-| 设置页 → **Cluster** | 集群工作区列表（每节点根目录 + 最近一次同步状态）、**新建 cluster 工作区**（创建后立即触发全节点同步）、跳到主面板 |
+| 设置页 → **Cluster** | **可编辑连接信息**（控制面 URL / TLS 目录 / 证书名，保存前探测；落盘 `.state/ui/connection.json`，网关重启后仍生效）、集群工作区列表（每节点根目录 + 最近一次同步状态）、**新建 cluster 工作区**（可填 win/kali 根目录，创建后立即同步）、跳到主面板 |
 | 侧边栏 → **Cluster** → 主面板「主机与 agents」 | 主机卡片（CPU / 内存 / 网络速率 / worker 数 / mesh IP / 采样时间），可切「表格」视图：主机、状态、OS、mesh IP、CPU、内存、网络、worker、能力数、agents 一屏十列；点行展开 agent 列表（cap_id / kind / 状态 / 当前任务）。5 秒自动刷新 |
 | 主面板顶部 **Router 对话框** | 深色板 + 琥珀描边的常驻对话区，和普通会话视觉上分开；发一条消息由 cluster 的 L2/节点真实执行，回显逐节点结果 |
-| 主面板 → **工作区同步** | 每个工作区、每次同步的逐节点结果（清单文件/写入数/错误）、逐文件结果（in_sync / copied / conflict / failed）、冲突双方 sha256 与胜出方、**重试失败项** |
+| 主面板 → **工作区同步** | 每个工作区、每次同步的逐节点结果（清单文件/写入数/错误）、逐文件结果（in_sync / copied / conflict / failed）、冲突双方 sha256；冲突可**保留任一节点**或**标记手工合并**；失败项可整轮重试或**按节点重试** |
 
 ## 架构：为什么浏览器不直连 cluster
 
@@ -113,7 +113,10 @@ token 解析优先级：`config.token` → `CLUSTER_UI_TOKEN` → `config.tokenF
 | GET | `/workspaces/<name>/tree` | 各节点真实文件清单 |
 | POST | `/workspace/sync` | `{"workspace"}` → 起一轮同步 |
 | GET | `/workspace/sync/status[?run_id=]` | 单次同步详情 / 最近 10 次 |
-| `POST` | `/workspace/sync/retry` | `{"run_id"}`：只重试失败项（`attempt+1`，逐项 `retried`）；节点级失败（无逐文件失败项）则带新清单重跑一轮，返回的 run 以 `parent_run` 指向旧 run |
+| `POST` | `/workspace/sync/retry` | `{"run_id", "node_id"?}`：只重试失败项（`attempt+1`，逐项 `retried`）；可选 `node_id` 只重试该节点的失败项；节点级失败（无逐文件失败项）则带新清单重跑一轮，返回的 run 以 `parent_run` 指向旧 run |
+| `POST` | `/workspace/sync/resolve` | `{"run_id","path","keep":"<node>"|"manual"}`：冲突人工裁决；`keep=<node>` 用它覆盖其他节点，`manual` 只标记不覆盖 |
+| `POST` | `/workspace/sync` | `{"workspace","defer_conflicts":true}`：把冲突留给人处理（不自动覆盖），run 保持 partial 直到裁决 |
+| `GET/POST` | `/settings/connection` | 读取/保存控制面 URL、TLS 目录、证书名；保存前请求 `/control/health`，失败不切换、不落盘 |
 
 ### Router 指令（服务端 `cluster/ui_api.py` 的 `_route`）
 

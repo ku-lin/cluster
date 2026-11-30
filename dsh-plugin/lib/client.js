@@ -1407,7 +1407,7 @@ function SyncView({ onChanged }) {
   const sync = async (workspaceName) => {
     setBusy(true)
     try {
-      const data = await postJSON('/workspace/sync', { workspace: workspaceName })
+      const data = await postJSON('/workspace/sync', { workspace: workspaceName, defer_conflicts: true })
       await loadRuns(data.run.id)
       setSelected(data.run)
       if (onChanged) onChanged()
@@ -1427,6 +1427,36 @@ function SyncView({ onChanged }) {
       const runId = (data.run && data.run.id) || selected.id
       await loadRuns(runId)
       setSelected(data.run || null)
+      if (onChanged) onChanged()
+    } catch (failure) {
+      setError(String(failure.message || failure))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const retryNode = async (nodeId) => {
+    if (!selected) return
+    setBusy(true)
+    try {
+      const data = await postJSON('/workspace/sync/retry', { run_id: selected.id, node_id: nodeId })
+      const runId = (data.run && data.run.id) || selected.id
+      await loadRuns(runId)
+      setSelected(data.run || null)
+      if (onChanged) onChanged()
+    } catch (failure) {
+      setError(String(failure.message || failure))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const resolve = async (path, keep) => {
+    if (!selected) return
+    setBusy(true)
+    try {
+      const data = await postJSON('/workspace/sync/resolve', { run_id: selected.id, path, keep })
+      await loadRuns((data.run && data.run.id) || selected.id)
       if (onChanged) onChanged()
     } catch (failure) {
       setError(String(failure.message || failure))
@@ -1533,7 +1563,7 @@ function SyncView({ onChanged }) {
             h(
               'table',
               { className: 'dcu-table' },
-              h('thead', null, h('tr', null, h('th', null, '节点'), h('th', null, '状态'), h('th', null, '清单文件'), h('th', null, '写入'), h('th', null, '错误'))),
+              h('thead', null, h('tr', null, h('th', null, '节点'), h('th', null, '状态'), h('th', null, '清单文件'), h('th', null, '写入'), h('th', null, '错误'), h('th', null, '操作'))),
               h(
                 'tbody',
                 null,
@@ -1546,6 +1576,9 @@ function SyncView({ onChanged }) {
                     h('td', null, node.manifest_files),
                     h('td', null, node.written),
                     h('td', { className: 'dcu-mono' }, (node.errors || []).slice(0, 2).join('；') || '—'),
+                    h('td', null, (selected.counts.failed > 0 || node.status !== 'ready')
+                      ? h('button', { className: 'dcu-btn', onClick: () => retryNode(node.node_id), disabled: busy }, '重试该节点')
+                      : h('span', { className: 'dcu-muted' }, '—')),
                   ),
                 ),
               ),
@@ -1587,6 +1620,15 @@ function SyncView({ onChanged }) {
                     { key: conflict.path, className: 'dcu-mono dcu-conflict', style: { paddingTop: 6 } },
                     `${conflict.path} → 由 ${conflict.winner} 胜出（策略 ${conflict.policy}）`,
                     h('div', { className: 'dcu-muted' }, Object.entries(conflict.sha_by_node || {}).map(([node, sha]) => `${node}:${String(sha).slice(0, 12)}`).join('  ')),
+                    h(
+                      'div',
+                      { className: 'dcu-form', style: { marginTop: 5 } },
+                      Object.keys(conflict.sha_by_node || {}).map((node) =>
+                        h('button', { key: node, className: 'dcu-btn', onClick: () => resolve(conflict.path, node), disabled: busy }, `保留 ${node}`),
+                      ),
+                      h('button', { className: 'dcu-btn warn', onClick: () => resolve(conflict.path, 'manual'), disabled: busy }, '标记手工合并'),
+                      conflict.resolution ? h('span', { className: 'dcu-muted dcu-cap' }, `已处理：${conflict.resolution}${conflict.resolved_at ? ' · ' + new Date(conflict.resolved_at * 1000).toLocaleTimeString() : ''}`) : null,
+                    ),
                   ),
                 ),
               )
@@ -1665,13 +1707,31 @@ function ClusterSettings({ close, openPanel }) {
   const [name, setName] = useState('')
   const [policy, setPolicy] = useState('newest')
   const [created, setCreated] = useState(null)
+  const [winRoot, setWinRoot] = useState('')
+  const [kaliRoot, setKaliRoot] = useState('')
+  const [conn, setConn] = useState(null)
+  const [connForm, setConnForm] = useState({ control: '', tls_dir: '', cert_name: '' })
+  const [connMsg, setConnMsg] = useState(null)
+  const [connBusy, setConnBusy] = useState(false)
 
   const load = useCallback(async () => {
     try {
-      const [data, info] = await Promise.all([getJSON('/workspaces'), getJSON('/health').catch(() => null)])
+      const [data, info, connection] = await Promise.all([
+        getJSON('/workspaces'),
+        getJSON('/health').catch(() => null),
+        getJSON('/settings/connection').catch(() => null),
+      ])
       setWorkspaces(data.items || [])
       setNodes(data.nodes || [])
       if (info) setHealth(info)
+      if (connection) {
+        setConn(connection)
+        setConnForm({
+          control: connection.control || '',
+          tls_dir: (connection.tls && connection.tls.dir) || '',
+          cert_name: (connection.tls && connection.tls.cert_name) || '',
+        })
+      }
       setError(null)
     } catch (failure) {
       setError(String(failure.message || failure))
@@ -1683,13 +1743,49 @@ function ClusterSettings({ close, openPanel }) {
     load()
   }, [load])
 
+  const testConn = async () => {
+    setConnBusy(true)
+    setConnMsg(null)
+    try {
+      const result = await postJSON('/settings/connection/test', connForm)
+      setConnMsg({ tone: 'ok', text: `连接正常：${result.control} · ${result.rtt_ms}ms` })
+    } catch (failure) {
+      setConnMsg({ tone: 'bad', text: String(failure.message || failure) })
+    } finally {
+      setConnBusy(false)
+    }
+  }
+
+  const saveConn = async () => {
+    setConnBusy(true)
+    setConnMsg(null)
+    try {
+      const result = await postJSON('/settings/connection', connForm)
+      setConn(result)
+      setConnMsg({ tone: 'ok', text: `已保存并切换：${result.control} · ${result.rtt_ms}ms · ${result.saved_path}` })
+      await load()
+    } catch (failure) {
+      setConnMsg({ tone: 'bad', text: String(failure.message || failure) })
+    } finally {
+      setConnBusy(false)
+    }
+  }
+
   const create = async () => {
     if (!name.trim()) return
     setBusy(true)
     setError(null)
     try {
       // 一个入口做两件事：建工作区（/api/workspaces）之后立刻同步（/api/workspace/sync）。
-      const data = await postJSON('/workspaces', { name: name.trim(), policy, seed: true })
+      const data = await postJSON('/workspaces', {
+        name: name.trim(),
+        policy,
+        seed: true,
+        roots: {
+          ...(winRoot.trim() ? { 'win-node': winRoot.trim() } : {}),
+          ...(kaliRoot.trim() ? { 'kali-node': kaliRoot.trim() } : {}),
+        },
+      })
       setCreated(data)
       setName('')
       await load()
@@ -1704,7 +1800,7 @@ function ClusterSettings({ close, openPanel }) {
     setBusy(true)
     setError(null)
     try {
-      const data = await postJSON('/workspace/sync', { workspace: workspaceName })
+      const data = await postJSON('/workspace/sync', { workspace: workspaceName, defer_conflicts: true })
       setCreated({ workspace: { name: workspaceName }, run: data.run })
       await load()
     } catch (failure) {
@@ -1721,32 +1817,37 @@ function ClusterSettings({ close, openPanel }) {
       h('span', { className: 'dcu-muted dcu-cap-lg' }, '一个工作区 = 每个节点上一个目录，内容保持一致')),
     h('div', { className: 'dcu-form' }, h('button', { className: 'dcu-btn', onClick: load }, '刷新列表')),
     error ? h('div', { className: 'dcu-error' }, error) : null,
-    // 连接信息：网关自报的控制面地址 / 证书来源 / token 位置，只读展示（真实取值来自 GET /api/health）。
+    // 连接信息：可填写控制面地址 / 证书目录 / 证书名；保存前先探测，失败不切。
     h(
       'div',
       { className: 'dcu-card' },
       h(
         'div',
         { className: 'dcu-card-head' },
-        h(Dot, { tone: health ? 'ok' : 'bad' }),
+        h(Dot, { tone: connMsg ? (connMsg.tone === 'ok' ? 'ok' : 'bad') : health ? 'ok' : 'bad' }),
         h('b', { className: 'dcu-node' }, '连接信息'),
         h('span', { className: 'dcu-spacer' }),
-        h('span', { className: 'dcu-muted dcu-cap' }, health ? `网关更新 ${agoText(health.ts)}` : '读不到网关'),
+        h('span', { className: 'dcu-muted dcu-cap' }, conn && conn.saved ? `已保存 ${conn.saved_at || ''}` : '未保存到 connection.json'),
       ),
-      health
-        ? h(
-            'div',
-            { className: 'dcu-kv', style: { flexDirection: 'column', gap: 3, alignItems: 'flex-start' } },
-            h('span', null, '控制面 ', h('b', { className: 'dcu-mono' }, health.control || '—')),
-            h('span', null, '证书 ', h('b', { className: 'dcu-mono' }, health.tls && health.tls.enabled ? `${health.tls.dir || '—'} · ${health.tls.cert_name || '—'}` : '未启用 mTLS')),
-            h('span', null, 'token ', h('b', { className: 'dcu-mono' }, health.token_file || '—')),
-            h('span', null, 'state ', h('b', { className: 'dcu-mono' }, health.state_dir || '—')),
-          )
-        : h(
-            'div',
-            { className: 'dcu-muted dcu-cap-lg' },
-            '网关没跑或 token 读不到。启动：python -m cluster ui --control https://127.0.0.1:18100 --port 18150 --tls-dir .state\\tls --cert-name win',
-          ),
+      h(
+        'div',
+        { className: 'dcu-form' },
+        h('input', { className: 'dcu-input', style: { minWidth: 260 }, placeholder: '控制面 URL，如 https://127.0.0.1:18100', value: connForm.control, onChange: (event) => setConnForm({ ...connForm, control: event.target.value }) }),
+        h('input', { className: 'dcu-input', style: { minWidth: 160 }, placeholder: 'TLS 目录，如 .state\\tls', value: connForm.tls_dir, onChange: (event) => setConnForm({ ...connForm, tls_dir: event.target.value }) }),
+        h('input', { className: 'dcu-input', style: { width: 130 }, placeholder: '证书名，如 win', value: connForm.cert_name, onChange: (event) => setConnForm({ ...connForm, cert_name: event.target.value }) }),
+        h('button', { className: 'dcu-btn', onClick: testConn, disabled: connBusy || !connForm.control.trim() }, connBusy ? '测试中…' : '测试连接'),
+        h('button', { className: 'dcu-btn primary', onClick: saveConn, disabled: connBusy || !connForm.control.trim() }, connBusy ? '保存中…' : '保存并切换'),
+      ),
+      connMsg ? h('div', { className: connMsg.tone === 'ok' ? 'dcu-muted dcu-cap-lg' : 'dcu-error' }, connMsg.text) : null,
+      h(
+        'div',
+        { className: 'dcu-kv', style: { flexDirection: 'column', gap: 3, alignItems: 'flex-start' } },
+        h('span', null, '当前控制面 ', h('b', { className: 'dcu-mono' }, (conn && conn.control) || (health && health.control) || '—')),
+        h('span', null, '当前证书 ', h('b', { className: 'dcu-mono' }, conn && conn.tls && conn.tls.enabled ? `${conn.tls.dir || '—'} · ${conn.tls.cert_name || '—'}` : '未启用 mTLS')),
+        h('span', null, 'token ', h('b', { className: 'dcu-mono' }, (health && health.token_file) || '—')),
+        h('span', null, 'state ', h('b', { className: 'dcu-mono' }, (health && health.state_dir) || '—')),
+      ),
+      h('div', { className: 'dcu-muted dcu-cap-lg' }, '保存前会先用新地址/证书请求一次 /control/health；失败不会切换，也不会写半成品配置。保存后下次网关启动仍读 connection.json。'),
     ),
     h(
       'div',
@@ -1763,6 +1864,8 @@ function ClusterSettings({ close, openPanel }) {
           h('option', { value: 'prefer:win-node' }, '冲突：优先 win-node'),
           h('option', { value: 'prefer:kali-node' }, '冲突：优先 kali-node'),
         ),
+        h('input', { className: 'dcu-input', placeholder: 'win 根目录（可选，默认 .state\\workspaces\\<名>）', value: winRoot, onChange: (event) => setWinRoot(event.target.value) }),
+        h('input', { className: 'dcu-input', placeholder: 'kali 根目录（可选，默认 ~/cluster-test/workspaces/<名>）', value: kaliRoot, onChange: (event) => setKaliRoot(event.target.value) }),
         h('button', { className: 'dcu-btn primary', onClick: create, disabled: busy || !name.trim() }, busy ? '创建中…' : '新建并同步'),
         openPanel ? h('button', { className: 'dcu-btn', onClick: () => { if (close) close(); openPanel() } }, '打开 Cluster 面板') : null,
       ),

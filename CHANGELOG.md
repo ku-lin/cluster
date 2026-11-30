@@ -3,6 +3,44 @@
 本仓库的版本号按 [SemVer](https://semver.org/lang/zh-CN/) 解释：`vX.Y.Z` 是**仓库**的发布版本；
 `dsh-plugin/package.json` 的版本是**插件包自身**的版本，二者独立维护（首次发布时一一对应）。
 
+## dsh-cluster-ui 1.2.2 — 2026-11-30
+
+**设置页连接信息可编辑并落盘；工作区冲突可人工裁决，失败项可按节点重试。**
+
+### 变更
+
+- **连接信息可编辑（CLUSTER-3）**：设置页可填写控制面 URL、TLS 目录、证书名，
+  「测试连接」只探测，「保存并切换」先请求 `/control/health`，成功后才切换内存中的
+  `control`/`TLS`/`Orchestrator` 并写 `.state/ui/connection.json`；失败不切换、不写半成品。
+  网关下次启动会读取该文件，命令行默认值被保存值覆盖。
+- **工作目录可配置（CLUSTER-3）**：新建工作区可填 win / kali 根目录，透传给
+  `POST /api/workspaces` 的 `roots`；留空仍用节点默认根。
+- **冲突人工裁决（CLUSTER-4）**：`POST /api/workspace/sync` 支持 `defer_conflicts=true`，
+  冲突不再自动覆盖，run 保持 `partial` 并给出“有 N 个冲突待处理”；每个冲突可
+  「保留 <node>」或「标记手工合并」，`POST /api/workspace/sync/resolve` 执行并回写状态。
+  已自动裁决的旧 run 不允许再选落败方（落败方已被覆盖），会明确报错。
+- **按节点重试（CLUSTER-4）**：`POST /api/workspace/sync/retry` 支持 `node_id`，
+  只重试该节点相关的失败项；UI 的逐节点表每行带「重试该节点」。
+
+### 验证
+
+- 双机真机（win-node + kali-node）：
+  - 连接设置：有效配置 200/18ms；错 URL、缺证书、不可达控制面均 400，当前连接不变；
+    保存后重启网关仍读到 `connection.json`（saved=true，saved_at 保留）。
+  - 自定义根 `roots-check`：win `S:\cluster\.state\workspaces\roots-check-custom`、
+    kali `~/cluster-test/workspaces/roots-check-custom`，3 文件两端一致。
+  - 冲突：defer 运行 `sync-4708c34d` 两侧文件都保留；`keep=win-node` 后 kali 变 `win-version`；
+    `keep=manual` 后两侧仍不同但冲突标记 resolved。
+  - 单节点重试：kali 上 `blocked5.txt` 是目录，run `sync-3ba6ce56` partial（2 个 write@kali-node 失败）；
+    删目录后 `retry {node_id:kali-node}` → attempt 2、done、failed 0、kali written 2。
+- 仓库测试 46 OK；selfcheck 9/9；UI 回归 26/26；响应式 12/12。
+
+### 已知限制
+
+- 连接切换是网关进程内热切；若控制面/证书文件后来被删除，重启网关会回退到命令行参数。
+- 冲突裁决没有三方合并；`manual` 只标记，不生成合并结果。
+- 按节点重试只覆盖逐文件失败项；节点级“整轮失败”仍会重跑整轮（新 run，parent_run 指向旧 run）。
+
 ## dsh-cluster-ui 1.2.1 — 2026-11-30
 
 **主机区新增「卡片 / 表格」双视图；工作区同步补上节点级失败的重试与离线节点显式标记。**

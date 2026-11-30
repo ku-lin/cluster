@@ -24,11 +24,15 @@
     POST /api/router/sync           {"workspace", "policy", "confirm": true}   -> 工作区同步（写，需二次确认）
     POST /api/router/log            {"items": [...]}     -> LLM 回合写回面板 transcript
     GET  /api/workspaces
-    POST /api/workspaces            {"name": "...", "policy": "newest", "seed": true}
+    POST /api/workspaces            {"name": "...", "policy": "newest", "seed": true, "roots": {...}}
     GET  /api/workspaces/<name>/tree?depth=1             -> 各节点文件清单（真实 manifest）
-    POST /api/workspace/sync        {"workspace": "..."}
+    POST /api/workspace/sync        {"workspace": "...", "defer_conflicts": false}
     GET  /api/workspace/sync/status[?run_id=...]
-    POST /api/workspace/sync/retry  {"run_id": "..."}
+    POST /api/workspace/sync/retry  {"run_id": "...", "node_id": "..."}   -> 可选只重试一个节点
+    POST /api/workspace/sync/resolve {"run_id","path","keep": "<node>|manual"}
+    GET  /api/settings/connection                        -> 当前控制面/证书/落盘位置
+    POST /api/settings/connection   {"control","tls_dir","cert_name"} -> 先探测后切换并落盘
+    POST /api/settings/connection/test 同 body            -> 只探测，不落盘
 """
 
 from __future__ import annotations
@@ -195,8 +199,21 @@ class UiGateway:
         self.allow_origins = allow_origins or ["http://127.0.0.1:3080", "http://localhost:3080"]
         self.state_dir = Path(state_dir)
         self.state_dir.mkdir(parents=True, exist_ok=True)
+        self.connection_path = self.state_dir / "connection.json"
+        # 设置页保存过的连接配置优先于命令行默认值；坏配置不阻断网关启动，只在页面上报。
+        saved = self._read_connection()
+        if saved:
+            self.control = str(saved.get("control") or self.control).rstrip("/")
+            self._tls_dir = saved.get("tls_dir")
+            self._cert_name = saved.get("cert_name")
+            try:
+                self.tls = self._make_tls(self._tls_dir, self._cert_name)
+            except Exception:  # noqa: BLE001
+                self.tls = tls
+                self._tls_dir = tls_dir
+                self._cert_name = cert_name
         self.ui_token = self._load_token()
-        self.orch = Orchestrator(self.control, tls=tls, token=token)
+        self.orch = Orchestrator(self.control, tls=self.tls, token=token)
         self.wait_seconds = wait_seconds
         self._server: httpjson.Server | None = None
         self._state_lock = threading.RLock()
@@ -222,6 +239,87 @@ class UiGateway:
         )
 
     # ------------------------------------------------------------ 启动/停止
+    def _read_connection(self) -> dict | None:
+        try:
+            data = json.loads(self.connection_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return data if isinstance(data, dict) and data.get("control") else None
+
+    def _make_tls(self, tls_dir: str | None, cert_name: str | None) -> TLSOptions | None:
+        if not tls_dir and not cert_name:
+            return None
+        if not tls_dir or not cert_name:
+            raise ValueError("TLS 目录与证书名必须同时提供")
+        base = Path(tls_dir)
+        ca, crt, key = base / "ca.crt", base / f"{cert_name}.crt", base / f"{cert_name}.key"
+        missing = [str(p) for p in (ca, crt, key) if not p.exists()]
+        if missing:
+            raise ValueError(f"证书文件不存在: {', '.join(missing)}")
+        return TLSOptions(cafile=str(ca), certfile=str(crt), keyfile=str(key))
+
+    def connection_view(self) -> dict:
+        saved = self._read_connection() or {}
+        return {
+            "control": self.control,
+            "tls": {
+                "dir": self._tls_dir,
+                "cert_name": self._cert_name,
+                "enabled": bool(self.tls is not None),
+            },
+            "saved": bool(saved),
+            "saved_path": str(self.connection_path),
+            "saved_at": saved.get("saved_at"),
+        }
+
+    def _probe_control(self, control: str, tls: TLSOptions | None) -> float:
+        started = time.time()
+        httpjson.get_json(f"{control}/control/health", timeout=5.0, tls=tls)
+        return round((time.time() - started) * 1000, 1)
+
+    def check_connection(self, body: dict) -> dict:
+        control = str(body.get("control") or "").strip().rstrip("/")
+        parsed = urlparse(control)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise UiError(400, "控制面地址必须是 http:// 或 https:// 开头的完整 URL")
+        try:
+            tls = self._make_tls(body.get("tls_dir"), body.get("cert_name"))
+        except ValueError as exc:
+            raise UiError(400, str(exc)) from None
+        try:
+            rtt = self._probe_control(control, tls)
+        except Exception as exc:  # noqa: BLE001 - 网络/证书错误统一回给设置页
+            raise UiError(400, f"控制面不可达或证书不匹配: {type(exc).__name__}: {exc}") from None
+        return {"ok": True, "control": control, "rtt_ms": rtt,
+                "tls": {"dir": body.get("tls_dir"), "cert_name": body.get("cert_name"), "enabled": bool(tls)}}
+
+    def update_connection(self, body: dict) -> dict:
+        checked = self.check_connection(body)  # 先验后用：失败绝不改当前连接
+        control = checked["control"]
+        tls_dir = body.get("tls_dir")
+        cert_name = body.get("cert_name")
+        try:
+            tls = self._make_tls(tls_dir, cert_name)
+        except ValueError as exc:  # check_connection 已验过，这里只防御
+            raise UiError(400, str(exc)) from None
+        self.control = control
+        self.tls = tls
+        self._tls_dir = tls_dir
+        self._cert_name = cert_name
+        self.orch = Orchestrator(control, tls=tls, token=self.token)
+        self._control_cache = (0.0, {})
+        self._node_cache = (0.0, [])
+        self._ledger_cache = (0.0, {})
+        self._url_cache.clear()
+        payload = {
+            "control": control, "tls_dir": tls_dir, "cert_name": cert_name,
+            "saved_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        }
+        tmp = self.connection_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(self.connection_path)
+        return {**self.connection_view(), "rtt_ms": checked.get("rtt_ms")}
+
     def _load_token(self) -> str:
         path = self.state_dir / "token"
         if path.exists():
@@ -860,6 +958,12 @@ class UiGateway:
             return 500, {"error": f"{type(exc).__name__}: {exc}"}
 
     def _handle(self, method: str, route: str, query: dict, body: dict) -> Any:
+        if route == "/api/settings/connection" and method == "GET":
+            return self.connection_view()
+        if route == "/api/settings/connection/test" and method == "POST":
+            return self.check_connection(body)
+        if route == "/api/settings/connection" and method == "POST":
+            return self.update_connection(body)
         if route == "/api/cluster":
             state = self.control_state(fresh=True)
             return {"router": state.get("router"), "nodes": state.get("nodes"), "capabilities": state.get("capabilities"),
@@ -908,11 +1012,14 @@ class UiGateway:
             name = str(body.get("workspace") or "")
             if not name:
                 raise UiError(400, "缺 workspace")
-            return {"run": self.sync.start_sync(name, policy=body.get("policy"))}
+            return {"run": self.sync.start_sync(name, policy=body.get("policy"), defer_conflicts=bool(body.get("defer_conflicts")))}
         if route == "/api/workspace/sync/status":
             return self.sync.status(query.get("run_id"))
         if route == "/api/workspace/sync/retry" and method == "POST":
-            return {"run": self.sync.retry(str(body.get("run_id") or ""))}
+            node_id = str(body.get("node_id") or "").strip() or None
+            return {"run": self.sync.retry(str(body.get("run_id") or ""), node_id=node_id)}
+        if route == "/api/workspace/sync/resolve" and method == "POST":
+            return {"run": self.sync.resolve(str(body.get("run_id") or ""), str(body.get("path") or ""), str(body.get("keep") or ""))}
         raise UiError(404, f"no route {method} {route}")
 
     def workspace_tree(self, name: str) -> dict:
