@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from . import httpjson, l0_network, mtls, winproc
+from . import httpjson, l0_network, mtls, task_workspace, winproc
 from .httpjson import TLSOptions
 from .l1_agent import Agent
 from .l2_control import ControlNode
@@ -209,6 +209,10 @@ def cmd_agent(args) -> int:
         policy=policy,
         mesh_ip=args.mesh_ip,
         extra_urls=args.advertise or [],
+        worker_mem_mb=args.worker_mem_mb,
+        worker_cpu_s=args.worker_cpu_s,
+        worktree_base=args.worktree_base,
+        artifact_base=args.artifact_base,
     ).start()
     print(
         f"[agent:{args.node_id}] listening on {agent.url} (advertise {agent.advertise_url()}) "
@@ -222,6 +226,23 @@ def cmd_agent(args) -> int:
     except KeyboardInterrupt:
         agent.stop()
         return 0
+
+
+def cmd_worktree(args) -> int:
+    repo = args.repo or str(ROOT)
+    if args.wt_cmd == "list":
+        _print({"repo": repo, "worktrees": task_workspace.list_worktrees(repo)})
+        return 0
+    removed = task_workspace.remove(
+        repo,
+        args.task,
+        worktree_base=args.worktree_base,
+        delete_branch=bool(args.delete_branch),
+        delete_artifacts=bool(args.delete_artifacts),
+        artifact_base=args.artifact_base,
+    )
+    _print({"repo": repo, "removed": removed})
+    return 0
 
 
 # ---------------------------------------------------------------- UI 网关
@@ -447,7 +468,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mesh-ip")
     p.add_argument("--advertise", action="append", help="额外可达地址（如 underlay IP），可多次给")
     p.add_argument("--policy")
+    p.add_argument("--worker-mem-mb", type=int, default=512, help="每个 worker 进程的内存上限（MB）")
+    p.add_argument("--worker-cpu-s", type=float, default=30.0, help="每个 worker 进程的 CPU 时间上限（秒）")
+    p.add_argument("--worktree-base", default=".state/worktrees", help="任务级 worktree 根（只允许 .state/worktrees）")
+    p.add_argument("--artifact-base", default=".state/artifacts", help="任务产物根（每任务一个子目录）")
     p.set_defaults(func=cmd_agent)
+
+    p = sub.add_parser("worktree", help="任务级 Git worktree 的显式清理/查看")
+    wt = p.add_subparsers(dest="wt_cmd", required=True)
+    q = wt.add_parser("list", help="列出 worktree")
+    q.add_argument("--repo", default=str(ROOT))
+    q.set_defaults(func=cmd_worktree)
+    q = wt.add_parser("remove", help="显式删除某任务的 worktree（可选删分支/产物）")
+    q.add_argument("--repo", default=str(ROOT))
+    q.add_argument("--task", required=True)
+    q.add_argument("--worktree-base", default=str(STATE / "worktrees"))
+    q.add_argument("--artifact-base", default=str(STATE / "artifacts"))
+    q.add_argument("--delete-branch", action="store_true")
+    q.add_argument("--delete-artifacts", action="store_true")
+    q.set_defaults(func=cmd_worktree)
 
     p = sub.add_parser("ui", help="L6 前端网关（回环 HTTP，给 DSH 插件用）")
     p.add_argument("--control", required=True, help="控制面 URL，如 https://127.0.0.1:18100")

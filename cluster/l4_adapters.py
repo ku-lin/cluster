@@ -223,7 +223,7 @@ class SkillAdapter(Adapter):
                 capture_output=True,
                 text=True,
                 timeout=timeout,
-                cwd=str(Path(self.source).parent) if self.source else None,
+                cwd=str(os.environ.get("CLUSTER_TASK_CWD") or (Path(self.source).parent if self.source else "")) if (os.environ.get("CLUSTER_TASK_CWD") or self.source) else None,
                 encoding="utf-8",
                 errors="replace",
                 **winproc.hidden_kwargs(),
@@ -435,6 +435,67 @@ class McpAdapter(Adapter):
             except OSError:  # pragma: no cover
                 pass
         self._proc = None
+
+
+class SelfTestAdapter(Adapter):
+    """仅测试用：在 worker 进程内做内存/CPU 压测，验证限额确实生效。
+
+    只有设置 CLUSTER_WORKER_SELFTEST=1 时才会被 Agent/worker_runner 加载，
+    生产节点不会出现这两个能力。
+    """
+
+    kind = "skill"
+
+    def __init__(self, name: str) -> None:
+        super().__init__({"name": name, "version": "1.0.0", "description": f"worker 限额自测：{name}"}, source="selftest")
+
+    def describe(self) -> list[Capability]:
+        return [self._base_cap(self.name, f"worker 限额自测：{self.name}")]
+
+    def invoke(self, tool: str, args: dict, timeout: float = 30.0) -> dict:
+        started = time.time()
+        try:
+            if self.name == "selftest-memhog":
+                mb = int(args.get("mb", 256))
+                chunk = bytearray(2 * 1024 * 1024)
+                held = []
+                for _ in range(max(1, mb // 2)):
+                    held.append(bytearray(chunk))
+                    time.sleep(0.05)
+                time.sleep(float(args.get("hold_s", 5)))
+                return {"ok": True, "output": {"allocated_mb": mb, "chunks": len(held)}, "error": None, "elapsed_ms": (time.time() - started) * 1000}
+            if self.name == "selftest-cpuhog":
+                seconds = float(args.get("s", 5))
+                end = time.time() + seconds
+                value = 0
+                while time.time() < end:
+                    value += 1
+                return {"ok": True, "output": {"busy_s": seconds, "iterations": value}, "error": None, "elapsed_ms": (time.time() - started) * 1000}
+            if self.name == "selftest-worktree":
+                cwd = os.getcwd()
+                branch = subprocess.run(
+                    ["git", "-C", cwd, "rev-parse", "--abbrev-ref", "HEAD"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace",
+                ).stdout.strip()
+                artifact_dir = os.environ.get("CLUSTER_ARTIFACT_DIR", "")
+                artifact = Path(artifact_dir) / "task.txt"
+                if artifact_dir:
+                    artifact.parent.mkdir(parents=True, exist_ok=True)
+                    artifact.write_text(f"task cwd={cwd}\nbranch={branch}\n", encoding="utf-8")
+                time.sleep(float(args.get("hold_s", 0)))
+                return {
+                    "ok": True,
+                    "output": {"cwd": cwd, "branch": branch, "artifact": str(artifact) if artifact_dir else None},
+                    "error": None,
+                    "elapsed_ms": (time.time() - started) * 1000,
+                }
+            return {"ok": False, "output": None, "error": f"unknown selftest {self.name}", "elapsed_ms": 0}
+        except MemoryError as exc:
+            return {"ok": False, "output": None, "error": f"MemoryError: {exc}", "elapsed_ms": (time.time() - started) * 1000}
+
+
+def selftest_adapters() -> list[Adapter]:
+    return [SelfTestAdapter("selftest-memhog"), SelfTestAdapter("selftest-cpuhog"), SelfTestAdapter("selftest-worktree")]
 
 
 # ---------------------------------------------------------------- 扫描

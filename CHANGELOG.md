@@ -3,6 +3,17 @@
 本仓库的版本号按 [SemVer](https://semver.org/lang/zh-CN/) 解释：`vX.Y.Z` 是**仓库**的发布版本；
 `dsh-plugin/package.json` 的版本是**插件包自身**的版本，二者独立维护（首次发布时一一对应）。
 
+## core — 2026-11-30
+
+**worker 进程级隔离（CLUSTER-7）+ 任务级 Git worktree（CLUSTER-8）。**
+
+- 每个任务改为独立 `python -m cluster.worker_runner` 进程；Windows Job Object / Linux rlimit
+  内存与 CPU 限额，父进程 0.2s 采样并 kill，`/workers` 暴露 pid/limits/exit_reason。
+  `max_workers` 与准入逻辑未改。
+- 任务输入带 `workspace_repo` 时，在 `.state/worktrees/<task_id>` 建独立 worktree +
+  `task/<task_id>` 分支，worker cwd 指向 worktree；产物落 `<artifact_base>/<task_id>`。
+  分支/目录已存在时拒绝覆盖；不自动删除，清理走 `cluster worktree remove`。
+
 ## dsh-cluster-ui 1.2.2 — 2026-11-30
 
 **设置页连接信息可编辑并落盘；工作区冲突可人工裁决，失败项可按节点重试。**

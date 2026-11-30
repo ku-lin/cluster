@@ -44,8 +44,8 @@
 | # | 项 | 实况 |
 |---|---|---|
 | 11 | TUN 模式 | 脚本 `-UseTun`/`-ConfigOnly` 已落；实机 `ping 10.14.14.2` 被一次 UAC 提权阻塞（见 docs/evidence/cluster-6/） |
-| 12 | worker 隔离 | 未做（仍是线程级） |
-| 13 | 共享工作区 | 目录级同步已跑通（含冲突/重试）；Git worktree 未做 |
+| 12 | worker 隔离 | 每任务独立进程 + Job Object/rlimit 内存/CPU 限额已实测；容器级根文件系统/网络命名空间未做 |
+| 13 | 共享工作区 | 任务级 Git worktree 已真机验证（`.state/worktrees/<task>` + `task/<id>`，产物目录可配置）；自动合并/PR 未做 |
 | 14 | Watchdog | 未做 |
 | 15 | 控制面 3 副本 | 未做（仅 3 副本单测；无部署脚本/实测） |
 | 16 | MCP 全能力 | 未做（仅 tools；resources/prompts/采样未接） |

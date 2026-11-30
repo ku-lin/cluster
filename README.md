@@ -178,8 +178,8 @@ all skill:uppercase@1.0.0 {"text":"from the GUI"}
    - 想要透明 IP 路由/子网代理，需要一次 UAC 提权装 Wintun（本项目不自动提权）。
 2. **port-forward 在本机实测会让 easytier-core 退出**：no-tun 节点加 `port_forward` 规则后进程直接结束，故 `scripts/l0-win.ps1` **默认不建转发**（`-WithForwards` 才开），Windows→Kali 改走 underlay 地址；Agent 注册的是**多地址列表**（mesh IP + underlay IP），Router 逐个探测并缓存可用地址。
 3. **quorum 与副本数**：2 个副本时 quorum=2，任一副本不可达就无法认领新任务（会排队）。生产建议 3 个控制面副本（quorum=2，容忍 1 台挂）。
-4. **worker 是线程级隔离**，不是容器。要强隔离请把 `worker_mgr` 换成 Docker/WSL2/Job Object（接口已留）。
-5. **共享工作区**（L6）只同步"新增/更新"，**不传播删除**；冲突策略只有 `newest` / `prefer:<node>`，没有三方合并；单文件读上限 2MB。要 Git worktree 级别隔离仍需自己接。
+4. **worker 是每任务独立进程 + Job Object/rlimit 限额**，不是容器：没有独立根文件系统与网络命名空间；MCP/技能子进程仍与 worker 同 Job。
+5. **共享工作区**（L6）只同步"新增/更新"，**不传播删除**；冲突策略只有 `newest` / `prefer:<node>`，没有三方合并；单文件读上限 2MB。任务级 Git worktree 已支持（`workspace_repo` → `.state/worktrees/<task_id>` + `task/<id>`），但不自动合并/推送。
 6. **进程存活**：`scripts/node-win.ps1` 用 `scripts/start_bg.py`（DETACHED_PROCESS + breakaway）拉起服务；但在"被自动化工具托管"的控制台里，EasyTier 仍可能被上游作业回收。**最稳的是在普通终端窗口里手工跑 `scripts\l0-win.ps1`**，或提权后注册为 Windows 服务。
 7. **Kali 复用**：验证只用 `~/cluster-test/cluster-app`，没有碰机器上正在跑的 7890/12800/9020/12802。
 8. **凭据**：`.state/tls/ca.key` 与各节点私钥在 `.gitignore` 里，不入库；仓库内只有代码、示例和脱敏证据。
@@ -222,6 +222,7 @@ cluster certs init|issue|verify                    mTLS
 cluster control|agent                              L2 / L1
 cluster submit|status|caps                         L5
 cluster ui                                          L6 UI 网关（给 DSH 插件用）
+cluster worktree list|remove                       任务级 worktree 查看/显式清理
 cluster demo|selfcheck                             演示与自检
 ```
 
@@ -230,8 +231,8 @@ cluster demo|selfcheck                             演示与自检
 ## 路线（还没做的）
 
 - TUN 模式（需管理员）：拿到完整 mesh 路由后，`[[peer]]` 可写 mesh IP，port-forward 也不再需要；
-- worker 容器化（Docker / WSL2 / Job Object）+ 每个 worker 的资源配额；
-- 共享工作区的 Git worktree 隔离（当前的 L6 是"目录内容一致"，不是"每个任务独立分支"）；
+- worker 容器化（Docker / WSL2）+ 独立文件系统/网络命名空间（进程级内存/CPU 限额已做）；
+- 共享工作区的 Git worktree 自动合并/PR（当前是每任务独立 worktree + 分支，不自动合并）；
 - Watchdog：行为级检查 worker 是否卡死/跑偏（资源级已由准入覆盖）；
 - MCP 的 resources/prompts/采样能力（当前只实现 tools）。
 

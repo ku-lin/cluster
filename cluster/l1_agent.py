@@ -3,13 +3,16 @@
 四件事（对应设计里的 ①②③④）：
   ① 指标采集器     -> 推到 L2 指标通道（control 的 /control/metrics）
   ② 能力管理器     -> 扫描 plugins/，把 CapabilityDescriptor 注册到 L3
-  ③ Worker 管理器  -> 按准入拉起/回收 worker（线程级隔离；容器化见 README 路线）
+  ③ Worker 管理器  -> 按准入拉起/回收 worker（每任务独立进程 + Job Object/rlimit 限额）
   ④ 本地 cap_router-> cap_id -> adapter 寻址（同一进程内 + /invoke 远端入口）
 """
 
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 import threading
 import time
 import traceback
@@ -17,12 +20,15 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from . import httpjson, l0_network
+from . import httpjson, l0_network, task_workspace, winproc
 from .httpjson import TLSOptions
 from .l3_capability import Capability
 from .l4_adapters import Adapter, load_plugins
 from .metrics import MetricsCollector
 from .policy import AdmissionPolicy, admission_ok
+from .worker_sandbox import WorkerSandbox
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 class Worker:
@@ -34,6 +40,12 @@ class Worker:
         self.ended_at: float | None = None
         self.cap_id: str | None = None
         self.error: str | None = None
+        # 进程级隔离：pid / 限额 / 退出原因都要能对外复核。
+        self.pid: int | None = None
+        self.limits: dict = {}
+        self.exit_reason: str | None = None
+        self.proc: subprocess.Popen | None = None
+        self.sandbox: WorkerSandbox | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -41,6 +53,9 @@ class Worker:
             "task_id": self.task_id,
             "status": self.status,
             "cap_id": self.cap_id,
+            "pid": self.pid,
+            "limits": self.limits,
+            "exit_reason": self.exit_reason,
             "started_at": self.started_at,
             "ended_at": self.ended_at,
             "elapsed_s": round((self.ended_at or time.time()) - self.started_at, 3),
@@ -64,6 +79,10 @@ class Agent:
         mesh_ip: str | None = None,
         data_dir: str = ".state",
         extra_urls: list[str] | None = None,
+        worker_mem_mb: int = 512,
+        worker_cpu_s: float = 30.0,
+        worktree_base: str = ".state/worktrees",
+        artifact_base: str = ".state/artifacts",
     ) -> None:
         self.node_id = node_id
         self.host = host
@@ -78,6 +97,10 @@ class Agent:
         self.mesh_ip = mesh_ip
         self.extra_urls = [u.rstrip("/") for u in (extra_urls or [])]
         self.data_dir = Path(data_dir)
+        self.worker_mem_mb = max(16, int(worker_mem_mb))
+        self.worker_cpu_s = max(0.2, float(worker_cpu_s))
+        self.worktree_base = worktree_base
+        self.artifact_base = artifact_base
 
         self.collector = MetricsCollector()
         self.metrics: dict = {}
@@ -123,6 +146,13 @@ class Agent:
 
     def stop(self) -> None:
         self._stop.set()
+        with self._workers_lock:
+            for worker in self.workers.values():
+                if worker.proc is not None and worker.proc.poll() is None:
+                    worker.exit_reason = worker.exit_reason or "worker_stopped: agent stop"
+                    worker.proc.kill()
+                if worker.sandbox is not None:
+                    worker.sandbox.close()
         for thread in self._threads:
             thread.join(timeout=3)
         if self._server is not None:
@@ -144,6 +174,10 @@ class Agent:
             adapters, errors = load_plugins(root)
             self.adapters.extend(adapters)
             self.plugin_errors.extend(errors)
+        if os.environ.get("CLUSTER_WORKER_SELFTEST") == "1":
+            from .l4_adapters import selftest_adapters
+
+            self.adapters.extend(selftest_adapters())
         env = {"os": self.collector.node_os, "runtime": [f"python{sys_version()}"], "node_id": self.node_id}
         caps: list[Capability] = []
         for adapter in self.adapters:
@@ -286,36 +320,160 @@ class Agent:
     def _run_task(self, worker: Worker, cap: Capability, task: dict) -> None:
         timeout = float(task.get("timeout", 30))
         started = time.time()
+        roots = [self.plugins_dir] if isinstance(self.plugins_dir, (str, Path)) else list(self.plugins_dir)
+        result_path = (self.data_dir / "tmp" / f"{worker.task_id}-{worker.worker_id}.json").resolve()
+        input_data = task.get("input") or {}
+        workspace_meta = None
+        task_cwd = str(ROOT)
+        if input_data.get("workspace_repo"):
+            try:
+                workspace_meta = task_workspace.prepare(
+                    input_data["workspace_repo"],
+                    worker.task_id,
+                    base_ref=str(input_data.get("base_ref") or "HEAD"),
+                    worktree_base=self.worktree_base,
+                    artifact_base=str(input_data.get("artifact_dir") or self.artifact_base),
+                )
+                task_cwd = workspace_meta["worktree"]
+            except Exception as exc:  # noqa: BLE001 - worktree 准备失败必须失败任务，不能回落到主仓库
+                worker.status = "failed"
+                worker.ended_at = time.time()
+                worker.error = f"task_workspace: {exc}"
+                payload = {
+                    "status": "failed", "task_id": worker.task_id, "worker_id": worker.worker_id,
+                    "cap_id": cap.cap_id, "output": None, "error": worker.error,
+                    "elapsed_ms": round((time.time() - started) * 1000, 1),
+                }
+                print(f"[{self.node_id}] task {worker.task_id} failed {worker.error}", flush=True)
+                self._report_result(worker.task_id, payload)
+                return
+        request = {
+            "plugins": [str(root) for root in roots],
+            "cap_id": cap.cap_id,
+            "args": input_data,
+            "timeout": timeout,
+            "result_path": str(result_path),
+            "cwd": task_cwd,
+            "workspace": workspace_meta,
+        }
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(ROOT) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+        env["CLUSTER_WORKER_MEM_MB"] = str(self.worker_mem_mb)
+        env["CLUSTER_WORKER_CPU_S"] = str(self.worker_cpu_s)
+        if workspace_meta:
+            env["CLUSTER_TASK_CWD"] = task_cwd
+            env["CLUSTER_ARTIFACT_DIR"] = workspace_meta["artifact_dir"]
+        worker.limits = {
+            "mem_mb": self.worker_mem_mb,
+            "cpu_s": self.worker_cpu_s,
+            "wall_s": round(timeout + 10, 1),
+            "backend": "job-object" if os.name == "nt" else "rlimit",
+        }
+        proc: subprocess.Popen | None = None
+        stdout = stderr = ""
         try:
-            adapter = self._adapter_for(cap)
-            if adapter is None:
-                raise RuntimeError(f"adapter missing for {cap.cap_id}")
-            result = adapter.invoke(cap.tool, task.get("input") or {}, timeout)
-            status = "done" if result.get("ok") else "failed"
-            payload = {
-                "status": status,
-                "task_id": worker.task_id,
-                "worker_id": worker.worker_id,
-                "cap_id": cap.cap_id,
-                "output": result.get("output"),
-                "error": result.get("error"),
-                "elapsed_ms": round((time.time() - started) * 1000, 1),
-            }
-        except Exception as exc:  # noqa: BLE001
-            status = "failed"
-            payload = {
-                "status": status,
-                "task_id": worker.task_id,
-                "worker_id": worker.worker_id,
-                "cap_id": cap.cap_id,
-                "output": None,
-                "error": f"{type(exc).__name__}: {exc}",
-                "elapsed_ms": round((time.time() - started) * 1000, 1),
-            }
-        worker.status = "done" if status == "done" else "failed"
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "cluster.worker_runner"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                cwd=str(ROOT),
+                env=env,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                **winproc.hidden_kwargs(),
+            )
+            worker.proc = proc
+            worker.pid = proc.pid
+            worker.status = "running"
+            sandbox = WorkerSandbox(self.worker_mem_mb, self.worker_cpu_s)
+            worker.sandbox = sandbox
+            try:
+                sandbox.attach(proc)
+            except Exception as exc:  # noqa: BLE001 - 限额附加失败必须失败任务，不能静默降级
+                worker.exit_reason = f"worker_sandbox_error: {type(exc).__name__}: {exc}"
+                proc.kill()
+            if proc.stdin is not None:
+                try:
+                    proc.stdin.write(json.dumps(request, ensure_ascii=False))
+                    proc.stdin.close()
+                except (BrokenPipeError, OSError):
+                    pass
+            while proc.poll() is None:
+                time.sleep(0.2)
+                if worker.exit_reason:
+                    break
+                reason = sandbox.check(proc)
+                if reason:
+                    worker.exit_reason = reason
+                    proc.kill()
+                    break
+                if time.time() - started > timeout + 10:
+                    worker.exit_reason = f"worker_wall_timeout: limit={timeout + 10:.1f}s"
+                    proc.kill()
+                    break
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+            if proc.stdout is not None:
+                stdout = proc.stdout.read()
+                proc.stdout.close()
+            if proc.stderr is not None:
+                stderr = proc.stderr.read()
+                proc.stderr.close()
+        finally:
+            if proc is not None:
+                sandbox = worker.sandbox
+                if sandbox is not None:
+                    sandbox.close()
+                worker.proc = None
+
+        payload: dict = {
+            "status": "failed",
+            "task_id": worker.task_id,
+            "worker_id": worker.worker_id,
+            "worker_pid": worker.pid,
+            "limits": worker.limits,
+            "exit_reason": worker.exit_reason,
+            "cap_id": cap.cap_id,
+            "workspace": workspace_meta,
+            "output": None,
+            "error": None,
+            "elapsed_ms": round((time.time() - started) * 1000, 1),
+        }
+        result = None
+        if result_path.exists():
+            try:
+                result = json.loads(result_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                payload["error"] = f"worker_result_parse: {exc}"
+        if worker.exit_reason:
+            payload["error"] = worker.exit_reason
+        elif result is None:
+            payload["error"] = f"worker_no_result: exit={proc.returncode if proc else '?'} stderr={stderr[-800:]}"
+        else:
+            payload.update(
+                {
+                    "status": "done" if result.get("ok") else "failed",
+                    "output": result.get("output"),
+                    "error": result.get("error"),
+                    "elapsed_ms": result.get("elapsed_ms", payload["elapsed_ms"]),
+                    "worker_pid": result.get("pid", worker.pid),
+                    "limits": result.get("limits", worker.limits),
+                }
+            )
+        worker.status = "done" if payload["status"] == "done" else "failed"
         worker.ended_at = time.time()
         worker.error = payload.get("error")
-        print(f"[{self.node_id}] task {worker.task_id} {status} cap={cap.cap_id} worker={worker.worker_id} ms={payload.get('elapsed_ms')} error={payload.get('error')}", flush=True)
+        print(
+            f"[{self.node_id}] task {worker.task_id} {worker.status} cap={cap.cap_id} "
+            f"worker={worker.worker_id} pid={worker.pid} ms={payload.get('elapsed_ms')} "
+            f"limits={worker.limits} exit_reason={worker.exit_reason} error={payload.get('error')}",
+            flush=True,
+        )
         self._report_result(worker.task_id, payload)
 
     # ---------------------------------------------------------- HTTP
