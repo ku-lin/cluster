@@ -1,0 +1,147 @@
+{
+  "ts": 1796022003.6294987,
+  "peers": [
+    {
+      "cidr": "10.14.14.1/24",
+      "ipv4": "10.14.14.1",
+      "hostname": "DESKTOP-PD3AE9A",
+      "cost": "Local",
+      "lat_ms": "-",
+      "loss_rate": "-",
+      "rx_bytes": "-",
+      "tx_bytes": "-",
+      "tunnel_proto": "-",
+      "nat_type": "Symmetric",
+      "id": "3291167307",
+      "version": "2.6.4-8428a89d"
+    },
+    {
+      "cidr": "10.14.14.2/24",
+      "ipv4": "10.14.14.2",
+      "hostname": "kali",
+      "cost": "p2p",
+      "lat_ms": "0.55",
+      "loss_rate": "0.0%",
+      "rx_bytes": "6.03 kB",
+      "tx_bytes": "31.63 kB",
+      "tunnel_proto": "tcp",
+      "nat_type": "Unknown",
+      "id": "2060251711",
+      "version": "2.6.4-8428a89d"
+    }
+  ],
+  "node": {
+    "peer_id": 3291167307,
+    "ipv4_addr": "10.14.14.1/24",
+    "proxy_cidrs": [],
+    "hostname": "DESKTOP-PD3AE9A",
+    "stun_info": {
+      "udp_nat_type": 6,
+      "tcp_nat_type": 6,
+      "last_update_time": 1796021897,
+      "public_ip": [
+        "220.196.98.78",
+        "2408:890c:151:eca:651f:e452:ffb0:ab67"
+      ],
+      "min_port": 20240,
+      "max_port": 63242
+    },
+    "inst_id": "07bed8b9-9e49-48a0-815c-746c7657ca52",
+    "listeners": [
+      "ring://07bed8b9-9e49-48a0-815c-746c7657ca52",
+      "tcp://0.0.0.0:11010",
+      "udp://0.0.0.0:11010",
+      "tcp://[::]:11010",
+      "udp://[::]:11010"
+    ],
+    "config": "instance_id = \"07bed8b9-9e49-48a0-815c-746c7657ca52\"\nipv4 = \"10.14.14.1\"\nlisteners = [\n    \"tcp://0.0.0.0:11010\",\n    \"udp://0.0.0.0:11010\",\n]\n\n[network_identity]\nnetwork_name = \"cluster-lab\"\nnetwork_secret = \"lab-secret-2026\"\n\n[[peer]]\nuri = \"tcp://10.14.14.2:11010\"\n\n[flags]\ndev_name = \"et_14_yral\"\nneed_p2p = true\n",
+    "version": "2.6.4-8428a89d",
+    "feature_flag": {
+      "is_public_server": false,
+      "avoid_relay_data": false,
+      "kcp_input": true,
+      "no_relay_kcp": false,
+      "support_conn_list_sync": true,
+      "quic_input": true,
+      "no_relay_quic": false,
+      "is_credential_peer": false,
+      "need_p2p": true,
+      "disable_p2p": false,
+      "ipv6_public_addr_provider": false
+    },
+    "ip_list": {
+      "public_ipv4": {
+        "addr": 3703857742
+      },
+      "interface_ipv4s": [
+        {
+          "addr": 2852027081
+        },
+        {
+          "addr": 3232249857
+        },
+        {
+          "addr": 2852030496
+        },
+        {
+          "addr": 2852020033
+        },
+        {
+          "addr": 2852034879
+        },
+        {
+          "addr": 3232235539
+        },
+        {
+          "addr": 3232253441
+        },
+        {
+          "addr": 3232235634
+        },
+        {
+          "addr": 2852014563
+        },
+        {
+          "addr": 2887450625
+        }
+      ],
+      "public_ipv6": {
+        "part1": 604539148,
+        "part2": 22089418,
+        "part3": 1696588882,
+        "part4": 4289768295
+      },
+      "interface_ipv6s": [
+        {
+          "part1": 604539148,
+          "part2": 22089418,
+          "part3": 1950399863,
+          "part4": 2335106877
+        },
+        {
+          "part1": 604539148,
+          "part2": 22089418,
+          "part3": 1696588882,
+          "part4": 4289768295
+        },
+        {
+          "part1": 604539148,
+          "part2": 22089418,
+          "part3": 1964942227,
+          "part4": 3119433000
+        },
+        {
+          "part1": 604539148,
+          "part2": 22089418,
+          "part3": 691778780,
+          "part4": 3855125381
+        }
+      ],
+      "listeners": []
+    },
+    "public_ipv6_addr": null,
+    "ipv6_public_addr_prefix": null
+  },
+  "port_forwards": [],
+  "log": null
+}

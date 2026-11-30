@@ -1,5 +1,9 @@
 # CLUSTER-6 TUN 模式：代码已落，实机验收被管理员权限阻塞
 
+> **2026-11-30 14:58 已解除**：用户确认 UAC，管理员脚本 `-UseTun` 成功；ping 3 次 0% 丢失，
+> peer cost=p2p。解除证据见 [`../20261130T1455/README.md`](../20261130T1455/README.md)。
+> 本文件保留为当时的 blocked 记录。
+
 ## 已落
 
 - `scripts/l0-win.ps1` 新增 `-UseTun`：

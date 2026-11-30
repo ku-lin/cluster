@@ -1,0 +1,15 @@
+ipv4 = "10.14.14.1"
+listeners = [
+    "tcp://0.0.0.0:11010",
+    "udp://0.0.0.0:11010",
+]
+
+[network_identity]
+network_name = "cluster-lab"
+network_secret = "lab-secret-2026"
+
+[[peer]]
+uri = "tcp://10.14.14.2:11010"
+
+[flags]
+need_p2p = true
