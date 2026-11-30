@@ -1,0 +1,20 @@
+[l0-win] 模式 = no-tun + smoltcp
+[l0-win] 生成配置 -> S:\cluster\.state\net\win.toml
+[l0-win] -ConfigOnly：配置已写入 S:\cluster\.state\net\win.toml，未启动 easytier-core
+ipv4 = "10.14.14.1"
+listeners = [
+    "tcp://0.0.0.0:11010",
+    "udp://0.0.0.0:11010",
+]
+
+[network_identity]
+network_name = "cluster-lab"
+network_secret = "lab-secret-2026"
+
+[[peer]]
+uri = "tcp://192.168.70.145:11010"
+
+[flags]
+no_tun = true
+use_smoltcp = true
+need_p2p = true

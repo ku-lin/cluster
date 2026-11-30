@@ -1,0 +1,1 @@
+﻿BLOCKED: [l0-win] -UseTun 需要管理员权限（创建 Wintun 网卡 + 写路由）。请用「以管理员身份运行」的 PowerShell 重跑本脚本；当前进程不是管理员。

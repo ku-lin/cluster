@@ -1,0 +1,13 @@
+powershell : [l0-win] -UseTun 需要管理员权限（创建 Wintun 网卡 + 写路由）。请用「以管理员身份运行」的 PowerShell 重跑本脚本；当前进程不是管理员。
+At line:1 char:200
++ ... 1130T1357'; powershell -ExecutionPolicy Bypass -File scripts\l0-win.p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([l0-win] -UseTu...跑本脚本；当前进程不是管理员。:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+At S:\cluster\scripts\l0-win.ps1:91 char:9
++         throw "[l0-win] -UseTun 需要管理员权限（创建 Wintun 网卡 + 写路由）。请用「以管理员身份 ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: ([l0-win] -UseTu...跑本脚本；当前进程不是管理员。:String) [], RuntimeException
+    + FullyQualifiedErrorId : [l0-win] -UseTun 需要管理员权限（创建 Wintun 网卡 + 写路由）。请用「以管理员身份运行」的 PowerShell 重跑本脚本；当前进程不是管理员。
+ 
