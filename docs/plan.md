@@ -46,10 +46,10 @@
 | 11 | TUN 模式 | ✅ 已验证（2026-11-30）：管理员 `-UseTun` → ping 10.14.14.2 3/3 0% 丢失，peer cost=p2p，port-forward 为空 |
 | 12 | worker 隔离 | 每任务独立进程 + Job Object/rlimit 内存/CPU 限额已实测；容器级根文件系统/网络命名空间未做 |
 | 13 | 共享工作区 | 任务级 Git worktree 已真机验证（`.state/worktrees/<task>` + `task/<id>`，产物目录可配置）；自动合并/PR 未做 |
-| 14 | Watchdog | 未做 |
-| 15 | 控制面 3 副本 | 未做（仅 3 副本单测；无部署脚本/实测） |
-| 16 | MCP 全能力 | 未做（仅 tools；resources/prompts/采样未接） |
+| 14 | Watchdog | ✅ 行为级 watchdog：CPU 无进展 3s 阈值实测 kill + dispatch_log 事件；有 CPU 进展任务不误杀 |
+| 15 | 控制面 3 副本 | ✅ `scripts/control-3replicas.ps1`：3 副本 quorum=2，kill 1 副本后仍可认领（t-6b0ee18a） |
+| 16 | MCP 全能力 | ✅ resources/prompts/sampling 统一暴露；sampling 为显式 mock host；不支持 op 显式报错 |
 | 17 | 面板鉴权 | ✅ 已验证：网关无 token 401、控制面面板无客户端证书 TLS 拒绝 |
-| 18 | 指标通道分离 | 未做（指标仍走控制面 HTTP 快照） |
+| 18 | 指标通道分离 | ✅ UDP 独立通道：http=0/udp=110、通道延迟 0.6ms；Agent `--metrics-udp` 后不再 POST /control/metrics |
 
 证据与截图：`docs/evidence/cluster-*`（2026-11-30 批次）。

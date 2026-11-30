@@ -13,6 +13,10 @@
 - 任务输入带 `workspace_repo` 时，在 `.state/worktrees/<task_id>` 建独立 worktree +
   `task/<task_id>` 分支，worker cwd 指向 worktree；产物落 `<artifact_base>/<task_id>`。
   分支/目录已存在时拒绝覆盖；不自动删除，清理走 `cluster worktree remove`。
+- 行为级 Watchdog：CPU 无进展超过阈值 → kill，`POST /control/events` 写入 dispatch_log。
+- 控制面 3 副本裸机脚本 `scripts/control-3replicas.ps1`（quorum=2，kill 1 仍认领）。
+- MCP Adapter 统一暴露 resources/prompts/sampling；`sampling/createMessage` host 钩子为显式 mock。
+- 指标通道分离：控制面 `--metrics-udp-port`，Agent `--metrics-udp` 只发 UDP，不占 `/control/metrics`。
 
 ## dsh-cluster-ui 1.2.2 — 2026-11-30
 

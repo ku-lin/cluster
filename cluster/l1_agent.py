@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import sys
 import threading
@@ -46,6 +47,8 @@ class Worker:
         self.exit_reason: str | None = None
         self.proc: subprocess.Popen | None = None
         self.sandbox: WorkerSandbox | None = None
+        self.last_cpu: float | None = None
+        self.last_progress_at: float = self.started_at
 
     def to_dict(self) -> dict:
         return {
@@ -56,6 +59,7 @@ class Worker:
             "pid": self.pid,
             "limits": self.limits,
             "exit_reason": self.exit_reason,
+            "last_progress_at": self.last_progress_at,
             "started_at": self.started_at,
             "ended_at": self.ended_at,
             "elapsed_s": round((self.ended_at or time.time()) - self.started_at, 3),
@@ -83,6 +87,9 @@ class Agent:
         worker_cpu_s: float = 30.0,
         worktree_base: str = ".state/worktrees",
         artifact_base: str = ".state/artifacts",
+        watchdog_stuck_s: float = 30.0,
+        watchdog_max_s: float = 0.0,
+        metrics_udp: str | None = None,
     ) -> None:
         self.node_id = node_id
         self.host = host
@@ -101,6 +108,9 @@ class Agent:
         self.worker_cpu_s = max(0.2, float(worker_cpu_s))
         self.worktree_base = worktree_base
         self.artifact_base = artifact_base
+        self.watchdog_stuck_s = max(1.0, float(watchdog_stuck_s))
+        self.watchdog_max_s = max(0.0, float(watchdog_max_s))
+        self.metrics_udp = metrics_udp.strip() if metrics_udp else None
 
         self.collector = MetricsCollector()
         self.metrics: dict = {}
@@ -141,6 +151,7 @@ class Agent:
         self.port = self._server.port
         self._spawn(self._metrics_loop, "metrics")
         self._spawn(self._heartbeat_loop, "heartbeat")
+        self._spawn(self._watchdog_loop, "watchdog")
         self._register(initial=True)
         return self
 
@@ -249,6 +260,70 @@ class Agent:
             except Exception:  # noqa: BLE001
                 traceback.print_exc()
 
+    def _watchdog_loop(self) -> None:
+        """行为级看门狗：CPU 长时间无进展 -> 认为卡死；超总时限 -> 认为跑偏。"""
+        while not self._stop.wait(1.0):
+            now = time.time()
+            with self._workers_lock:
+                running = [w for w in self.workers.values() if w.status == "running" and w.proc is not None]
+            for worker in running:
+                proc = worker.proc
+                if proc is None or proc.poll() is not None:
+                    continue
+                try:
+                    rss, cpu, pids = worker.sandbox.sample(proc) if worker.sandbox else (None, None, [])
+                except Exception:  # noqa: BLE001 - 采样失败下一轮再试
+                    continue
+                if cpu is None:
+                    continue
+                if worker.last_cpu is None:
+                    worker.last_cpu = cpu
+                    worker.last_progress_at = now
+                    continue
+                delta = cpu - worker.last_cpu
+                worker.last_cpu = cpu
+                if delta >= 0.02:
+                    worker.last_progress_at = now
+                stuck_for = now - worker.last_progress_at
+                reason = None
+                if stuck_for >= self.watchdog_stuck_s:
+                    reason = (
+                        f"watchdog_stuck: no_cpu_progress={stuck_for:.1f}s "
+                        f"limit={self.watchdog_stuck_s:.1f}s pid={worker.pid} pids={pids}"
+                    )
+                elif self.watchdog_max_s and (now - worker.started_at) >= self.watchdog_max_s:
+                    reason = (
+                        f"watchdog_runaway: wall={now - worker.started_at:.1f}s "
+                        f"limit={self.watchdog_max_s:.1f}s pid={worker.pid}"
+                    )
+                if reason:
+                    worker.exit_reason = reason
+                    worker.error = reason
+                    try:
+                        proc.kill()
+                    except OSError:
+                        pass
+                    if worker.sandbox:
+                        worker.sandbox.close()
+                    print(f"[{self.node_id}] watchdog kill task={worker.task_id} worker={worker.worker_id}: {reason}", flush=True)
+                    self._report_event(
+                        {
+                            "task": worker.task_id,
+                            "event": "watchdog-killed",
+                            "worker": worker.worker_id,
+                            "node": self.node_id,
+                            "reason": reason,
+                            "ts": time.time(),
+                        }
+                    )
+
+    def _report_event(self, event: dict) -> None:
+        for control in self.control_urls:
+            try:
+                httpjson.request_json(f"{control}/control/events", event, timeout=4, token=self.token, tls=self.tls)
+            except httpjson.HttpError as exc:
+                print(f"[{self.node_id}] report event -> {control} failed: {exc}", flush=True)
+
     def _register(self, initial: bool = False) -> None:
         payload = {
             "node_id": self.node_id,
@@ -273,7 +348,21 @@ class Agent:
                     print(f"[{self.node_id}] register to {control} failed: {exc}")
 
     def _push_metrics(self) -> None:
-        payload = {"node_id": self.node_id, "metrics": self.metrics, "ttl": max(self.metrics_interval * 4, 12)}
+        payload = {"node_id": self.node_id, "metrics": self.metrics, "ttl": max(self.metrics_interval * 4, 12),
+                   "sent_at": time.time()}
+        if self.metrics_udp:
+            host, _, port_text = self.metrics_udp.rpartition(":")
+            if not host:
+                print(f"[{self.node_id}] invalid --metrics-udp: {self.metrics_udp}", flush=True)
+                return
+            if self.token:
+                payload["token"] = self.token
+            try:
+                with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+                    sock.sendto(json.dumps(payload, ensure_ascii=False).encode("utf-8"), (host, int(port_text)))
+            except (OSError, ValueError) as exc:
+                print(f"[{self.node_id}] udp metrics failed: {exc}", flush=True)
+            return
         for control in self.control_urls:
             try:
                 httpjson.request_json(f"{control}/control/metrics", payload, timeout=4, token=self.token, tls=self.tls)

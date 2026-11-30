@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import threading
 import time
 import uuid
@@ -211,6 +212,7 @@ class ControlNode:
         dispatch_interval: float = 0.3,
         data_dir: str = ".state",
         advertise_url: str | None = None,
+        metrics_udp_port: int = 0,
     ) -> None:
         self.node_id = node_id
         self.host = host
@@ -227,6 +229,11 @@ class ControlNode:
         self._stop = threading.Event()
         self._threads: list[threading.Thread] = []
         self.dispatch_log: list[dict] = []
+        self._dispatch_lock = threading.RLock()
+        self.metrics_udp_port = int(metrics_udp_port or 0)
+        self.metrics_http_count = 0
+        self.metrics_udp_count = 0
+        self._udp_sock: socket.socket | None = None
         self._url_cache: dict[str, tuple[str, float]] = {}
         self.started_at = time.time()
 
@@ -237,14 +244,48 @@ class ControlNode:
         self.port = self._server.port
         self._spawn(self._router_loop, "router")
         self._spawn(self._sync_loop, "sync")
+        if self.metrics_udp_port:
+            self._spawn(self._udp_metrics_loop, "metrics-udp")
         return self
 
     def stop(self) -> None:
         self._stop.set()
+        if self._udp_sock is not None:
+            try:
+                self._udp_sock.close()
+            except OSError:
+                pass
+            self._udp_sock = None
         for thread in self._threads:
             thread.join(timeout=3)
         if self._server is not None:
             self._server.stop()
+
+    def _udp_metrics_loop(self) -> None:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.bind((self.host, self.metrics_udp_port))
+        sock.settimeout(0.5)
+        self._udp_sock = sock
+        print(f"[control:{self.node_id}] metrics udp listening on {self.host}:{self.metrics_udp_port}", flush=True)
+        while not self._stop.is_set():
+            try:
+                data, addr = sock.recvfrom(65535)
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            try:
+                payload = json.loads(data.decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                continue
+            if self.token and str(payload.get("token") or "") != self.token:
+                continue
+            try:
+                self.metrics_udp_count += 1
+                self.put_metrics(payload)
+            except Exception as exc:  # noqa: BLE001
+                print(f"[control:{self.node_id}] udp metrics error from {addr}: {exc}", flush=True)
+        sock.close()
 
     def _spawn(self, target, name: str) -> None:
         thread = threading.Thread(target=target, name=f"{self.node_id}-{name}", daemon=True)
@@ -274,7 +315,11 @@ class ControlNode:
     def put_metrics(self, payload: dict) -> dict:
         node_id = str(payload.get("node_id") or "")
         ttl = float(payload.get("ttl") or 12)
-        self.ledger.put(f"metrics/{node_id}", {"node_id": node_id, "metrics": payload.get("metrics", {}), "expiry": time.time() + ttl})
+        metrics = dict(payload.get("metrics") or {})
+        if payload.get("sent_at") is not None:
+            metrics["sent_at"] = float(payload.get("sent_at"))
+            metrics["received_at"] = time.time()
+        self.ledger.put(f"metrics/{node_id}", {"node_id": node_id, "metrics": metrics, "expiry": time.time() + ttl})
         return {"ok": True}
 
     def nodes(self, alive_only: bool = True) -> list[dict]:
@@ -297,7 +342,12 @@ class ControlNode:
         record = entry.value
         if float(record.get("expiry", 0)) <= time.time():
             return None
-        return record.get("metrics")
+        metrics = dict(record.get("metrics") or {})
+        sent_at = metrics.get("sent_at")
+        received_at = metrics.get("received_at")
+        if sent_at and received_at:
+            metrics["channel_latency_ms"] = round((float(received_at) - float(sent_at)) * 1000, 1)
+        return metrics
 
     def registry_caps(self, alive_only: bool = True) -> list[Capability]:
         caps: list[Capability] = []
@@ -574,6 +624,8 @@ class ControlNode:
             "capabilities": [c.to_dict() for c in caps],
             "tasks": self.tasks()[-50:],
             "dispatch_log": self.dispatch_log[-50:],
+            "metrics_channels": {"http": self.metrics_http_count, "udp": self.metrics_udp_count,
+                                 "udp_port": self.metrics_udp_port},
             "ts": time.time(),
         }
 
@@ -605,7 +657,17 @@ class ControlNode:
         if method == "POST" and path == "/control/nodes":
             return 200, self.register_node(body or {})
         if method == "POST" and path == "/control/metrics":
+            self.metrics_http_count += 1
             return 200, self.put_metrics(body or {})
+        if method == "POST" and path == "/control/events":
+            event = dict(body or {})
+            event.setdefault("ts", time.time())
+            event.setdefault("node", None)
+            with self._dispatch_lock:
+                self.dispatch_log.append(event)
+                self.dispatch_log = self.dispatch_log[-200:]
+            print(f"[control:{self.node_id}] event {event}", flush=True)
+            return 200, {"ok": True}
         if method == "POST" and path == "/control/tasks":
             return 200, self.submit_task(body or {})
         if method == "GET" and path == "/control/tasks":

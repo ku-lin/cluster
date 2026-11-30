@@ -185,6 +185,7 @@ def cmd_control(args) -> int:
         token=args.token,
         policy=policy,
         advertise_url=args.advertise,
+        metrics_udp_port=args.metrics_udp_port,
     ).start()
     print(f"[control:{args.node_id}] listening on {'https' if tls else 'http'}://{args.host}:{node.port} peers={node.peers}")
     try:
@@ -213,6 +214,9 @@ def cmd_agent(args) -> int:
         worker_cpu_s=args.worker_cpu_s,
         worktree_base=args.worktree_base,
         artifact_base=args.artifact_base,
+        watchdog_stuck_s=args.watchdog_stuck_s,
+        watchdog_max_s=args.watchdog_max_s,
+        metrics_udp=args.metrics_udp,
     ).start()
     print(
         f"[agent:{args.node_id}] listening on {agent.url} (advertise {agent.advertise_url()}) "
@@ -453,6 +457,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cert-name")
     p.add_argument("--token")
     p.add_argument("--policy", help="JSON：{cpu_percent_max,mem_percent_max,max_workers}")
+    p.add_argument("--metrics-udp-port", type=int, default=0, help="独立指标通道 UDP 端口（0=关闭）")
     p.add_argument("--advertise")
     p.set_defaults(func=cmd_control)
 
@@ -472,6 +477,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--worker-cpu-s", type=float, default=30.0, help="每个 worker 进程的 CPU 时间上限（秒）")
     p.add_argument("--worktree-base", default=".state/worktrees", help="任务级 worktree 根（只允许 .state/worktrees）")
     p.add_argument("--artifact-base", default=".state/artifacts", help="任务产物根（每任务一个子目录）")
+    p.add_argument("--watchdog-stuck-s", type=float, default=30.0, help="CPU 无进展多少秒判卡死")
+    p.add_argument("--watchdog-max-s", type=float, default=0.0, help="单任务 wall 上限（0=关闭）")
+    p.add_argument("--metrics-udp", help="独立指标通道 host:port（如 127.0.0.1:18310；给了就不走 HTTP 指标）")
     p.set_defaults(func=cmd_agent)
 
     p = sub.add_parser("worktree", help="任务级 Git worktree 的显式清理/查看")

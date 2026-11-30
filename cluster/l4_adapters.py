@@ -313,6 +313,17 @@ class McpAdapter(Adapter):
             **winproc.hidden_kwargs(),
         )
 
+        def dispatch_server_request(msg: dict) -> None:
+            req_id = msg.get("id")
+            method = str(msg.get("method") or "")
+            params = msg.get("params") or {}
+            if method == "sampling/createMessage":
+                result = self._sample(params)
+            else:
+                self._send({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"unsupported server request {method}"}})
+                return
+            self._send({"jsonrpc": "2.0", "id": req_id, "result": result})
+
         def reader() -> None:
             assert self._proc is not None
             for line in self._proc.stdout:  # type: ignore[union-attr]
@@ -320,10 +331,13 @@ class McpAdapter(Adapter):
                 if not line:
                     continue
                 try:
-                    self._queue.put(json.loads(line))
+                    msg = json.loads(line)
                 except ValueError:
                     continue
-
+                if msg.get("method") and msg.get("id") is not None:
+                    dispatch_server_request(msg)
+                    continue
+                self._queue.put(msg)
         threading.Thread(target=reader, daemon=True).start()
         threading.Thread(target=self._stderr_reader, daemon=True).start()
         try:
@@ -331,7 +345,12 @@ class McpAdapter(Adapter):
                 "initialize",
                 {
                     "protocolVersion": "2024-11-05",
-                    "capabilities": {},
+                    "capabilities": {
+                        "tools": {},
+                        "resources": {},
+                        "prompts": {},
+                        "sampling": {},
+                    },
                     "clientInfo": {"name": "cluster-l1", "version": "0.1.0"},
                 },
                 timeout=self.startup_timeout,
@@ -384,6 +403,22 @@ class McpAdapter(Adapter):
                     raise RuntimeError(f"MCP {self.name}.{method} 错误: {msg['error']}")
                 return msg.get("result", {})
 
+    def _sample(self, params: dict) -> dict:
+        """MCP sampling 的本机 host 钩子：默认返回一条显式 mock 回复。"""
+        messages = params.get("messages") or []
+        last = ""
+        for msg in messages:
+            content = msg.get("content") if isinstance(msg, dict) else None
+            if isinstance(content, dict):
+                last = str(content.get("text") or last)
+        configured = str((self.spec.get("sampling") or {}).get("response") or "")
+        return {
+            "role": "assistant",
+            "content": {"type": "text", "text": configured or f"cluster-mock-sampling: {last}"},
+            "model": "cluster-mock-1",
+            "stopReason": "endTurn",
+        }
+
     def describe(self) -> list[Capability]:
         """能力清单优先从 plugin 清单（tools:）读，不启动子进程。
 
@@ -401,13 +436,45 @@ class McpAdapter(Adapter):
             cap = self._base_cap(name, str(tool.get("description") or ""))
             cap.input_schema = tool.get("inputSchema", {}) or {}
             caps.append(cap)
+        for name, desc in (
+            ("resources", "MCP resources/list 或 resources/read（args.op=list|read）"),
+            ("prompts", "MCP prompts/list 或 prompts/get（args.op=list|get）"),
+            ("sampling", "MCP sampling/createMessage 的本机 host 钩子"),
+        ):
+            caps.append(self._base_cap(name, desc))
         return caps
 
     def invoke(self, tool: str, args: dict, timeout: float = 30.0) -> dict:
         started = time.time()
         try:
             self._ensure()
-            result = self._request("tools/call", {"name": tool, "arguments": args}, timeout)
+            if tool == "resources":
+                op = str(args.get("op") or "list")
+                if op == "list":
+                    result = self._request("resources/list", {}, timeout)
+                elif op == "read":
+                    uri = str(args.get("uri") or "")
+                    if not uri:
+                        raise ValueError("resources.read 需要 args.uri")
+                    result = self._request("resources/read", {"uri": uri}, timeout)
+                else:
+                    raise ValueError(f"resources op 只支持 list/read: {op}")
+            elif tool == "prompts":
+                op = str(args.get("op") or "list")
+                if op == "list":
+                    result = self._request("prompts/list", {}, timeout)
+                elif op == "get":
+                    name = str(args.get("name") or "")
+                    if not name:
+                        raise ValueError("prompts.get 需要 args.name")
+                    result = self._request("prompts/get", {"name": name, "arguments": args.get("arguments") or {}}, timeout)
+                else:
+                    raise ValueError(f"prompts op 只支持 list/get: {op}")
+            elif tool == "sampling":
+                # MCP sampling 是 server -> client；这里调用 server 的 sample 工具触发一次真实反向请求。
+                result = self._request("tools/call", {"name": "sample", "arguments": args}, timeout)
+            else:
+                result = self._request("tools/call", {"name": tool, "arguments": args}, timeout)
         except (TimeoutError, RuntimeError, ValueError, OSError) as exc:
             return {"ok": False, "output": None, "error": str(exc), "elapsed_ms": (time.time() - started) * 1000}
         is_error = bool(result.get("isError"))
@@ -471,6 +538,9 @@ class SelfTestAdapter(Adapter):
                 while time.time() < end:
                     value += 1
                 return {"ok": True, "output": {"busy_s": seconds, "iterations": value}, "error": None, "elapsed_ms": (time.time() - started) * 1000}
+            if self.name == "selftest-stuck":
+                time.sleep(float(args.get("s", 60)))
+                return {"ok": True, "output": {"slept_s": args.get("s", 60)}, "error": None, "elapsed_ms": (time.time() - started) * 1000}
             if self.name == "selftest-worktree":
                 cwd = os.getcwd()
                 branch = subprocess.run(
@@ -495,7 +565,12 @@ class SelfTestAdapter(Adapter):
 
 
 def selftest_adapters() -> list[Adapter]:
-    return [SelfTestAdapter("selftest-memhog"), SelfTestAdapter("selftest-cpuhog"), SelfTestAdapter("selftest-worktree")]
+    return [
+        SelfTestAdapter("selftest-memhog"),
+        SelfTestAdapter("selftest-cpuhog"),
+        SelfTestAdapter("selftest-stuck"),
+        SelfTestAdapter("selftest-worktree"),
+    ]
 
 
 # ---------------------------------------------------------------- 扫描
