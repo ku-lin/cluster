@@ -43,7 +43,7 @@
 
 | # | 项 | 实况 |
 |---|---|---|
-| 11 | TUN 模式 | 未做（需一次 UAC 提权；脚本尚无 `-UseTun`） |
+| 11 | TUN 模式 | 脚本 `-UseTun`/`-ConfigOnly` 已落；实机 `ping 10.14.14.2` 被一次 UAC 提权阻塞（见 docs/evidence/cluster-6/） |
 | 12 | worker 隔离 | 未做（仍是线程级） |
 | 13 | 共享工作区 | 目录级同步已跑通（含冲突/重试）；Git worktree 未做 |
 | 14 | Watchdog | 未做 |
