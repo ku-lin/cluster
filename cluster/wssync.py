@@ -241,13 +241,19 @@ class SyncEngine:
     def _sync_once(self, run: dict) -> None:
         workspace = self.workspaces[run["workspace"]]
         roots = self.roots_for(workspace)
-        targets = [n for n in self.list_nodes() if n.get("alive")]
-        for node in targets:
-            run["nodes"][str(node["node_id"])] = {
-                "node_id": node["node_id"], "os": node.get("os"), "root": roots.get(str(node["node_id"])),
-                "status": "pending", "manifest_files": 0, "written": 0, "unchanged": 0, "errors": [],
+        known = self.list_nodes()
+        targets = [n for n in known if n.get("alive")]
+        # 已知但离线的节点也要出现在结果里：面板必须能标出"这台没参与"，不能只列在线节点。
+        for node in known:
+            node_id = str(node["node_id"])
+            alive = bool(node.get("alive"))
+            run["nodes"][node_id] = {
+                "node_id": node["node_id"], "os": node.get("os"), "root": roots.get(node_id),
+                "status": "pending" if alive else "unreachable",
+                "manifest_files": 0, "written": 0, "unchanged": 0,
+                "errors": [] if alive else ["节点离线，未参与本轮同步"],
             }
-        self._log(run, f"目标节点 {[n['node_id'] for n in targets]}")
+        self._log(run, f"目标节点 {[n['node_id'] for n in targets]}（已知 {len(known)}，离线 {len(known) - len(targets)}）")
 
         # 1) 各节点清单（并发）
         manifests: dict[str, dict[str, dict]] = {}
@@ -422,6 +428,14 @@ class SyncEngine:
             raise WorkspaceError("这次同步还在跑，先等它结束")
         failing = [item for item in run["items"] if item.get("error") or item["status"] == "missing_on_some"]
         if not failing:
+            # 节点级失败（例如离线导致"可用节点不足"）没有逐文件失败项。
+            # 这时重试的正确动作是带着新清单重跑一轮，而不是拒绝——否则节点恢复后无法从面板重试。
+            if run["status"] == "failed":
+                fresh = self.start_sync(run["workspace"], policy=run.get("policy"), parent_run=run_id)
+                run["retried_by"] = fresh["id"]
+                with self._lock:
+                    self._save()
+                return fresh
             raise WorkspaceError("这次同步没有失败项")
         run["status"] = "running"
         run["attempt"] += 1

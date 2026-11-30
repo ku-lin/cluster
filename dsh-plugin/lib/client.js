@@ -240,6 +240,9 @@ body[data-ds-dark-theme] .dcu-root,body[data-ds-dark-theme] .dcu-settings {
 
 /* 3 · 工作台：左「节点运行状况」是主列，右「任务 / 同步」是窄栏。 */
 .dcu-workbench { display:grid; grid-template-columns:minmax(0,1fr) 316px; gap:18px; align-items:start; }
+/* 表格形态需要横向空间：临时把右侧任务/同步栏下沉，表格占满内容区。 */
+.dcu-workbench[data-view=table] { grid-template-columns:1fr; }
+.dcu-workbench[data-view=table] .dcu-operations { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; }
 .dcu-fleet,.dcu-operations { display:flex; flex-direction:column; gap:14px; min-width:0; }
 .dcu-rule { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding:0 2px; }
 .dcu-rule::after { display:none; }
@@ -359,6 +362,26 @@ body[data-ds-dark-theme] .dcu-btn.warn { color:#f0c07a; }
 .dcu-table th { text-align:left; padding:7px 9px; font-size:10px; letter-spacing:.04em; text-transform:uppercase; color:var(--dcu-muted); border-bottom:1px solid var(--dcu-line); font-weight:600; }
 .dcu-table td { padding:7px 9px; border-bottom:1px solid var(--dcu-line-soft); vertical-align:top; }
 .dcu-table tr:last-child td { border-bottom:0; }
+/* 主机表视图：与卡片共用同一套状态判定，字段按 CLUSTER-1 验收顺序排列。 */
+.dcu-viewswitch { display:inline-flex; gap:2px; padding:2px; border:1px solid var(--dcu-line); border-radius:var(--dcu-r-sm); background:var(--dcu-surface); }
+.dcu-viewswitch button { border:0; background:transparent; color:var(--dcu-muted); border-radius:4px; padding:4px 9px; font:500 11px var(--dcu-body-font); cursor:pointer; }
+.dcu-viewswitch button[data-active=true] { background:var(--dcu-page); color:var(--dcu-ink); font-weight:600; }
+.dcu-table-wrap { overflow-x:auto; border:1px solid var(--dcu-line); border-radius:var(--dcu-r-md); background:var(--dcu-surface); }
+.dcu-hosts-table { min-width:920px; }
+.dcu-hosts-table th { padding:9px 10px; background:var(--dcu-page); }
+.dcu-hosts-table td { padding:9px 10px; white-space:nowrap; }
+.dcu-hosts-table td.num { font-family:var(--dcu-mono); text-align:right; }
+.dcu-hosts-table tr.dcu-host-row { cursor:pointer; }
+.dcu-hosts-table tr.dcu-host-row:hover td { background:var(--dcu-page); }
+.dcu-hosts-table tr.dcu-host-row[data-state=bad] td:first-child { box-shadow:inset 3px 0 0 var(--dcu-bad); }
+.dcu-hosts-table tr.dcu-host-row[data-state=warn] td:first-child { box-shadow:inset 3px 0 0 var(--dcu-warn); }
+.dcu-hosts-table tr.dcu-host-row[data-state=ok] td:first-child { box-shadow:inset 3px 0 0 var(--dcu-good); }
+.dcu-host-cell { display:flex; align-items:center; gap:7px; }
+.dcu-agent-table { width:100%; border-collapse:collapse; margin:2px 0 4px; }
+.dcu-agent-table th { padding:5px 8px; font-size:9.5px; }
+.dcu-agent-table td { padding:5px 8px; border-bottom:1px solid var(--dcu-line-soft); }
+.dcu-agent-table tr:last-child td { border-bottom:0; }
+.dcu-empty-cell { color:var(--dcu-muted); font-size:11px; }
 .dcu-mono { font-family:var(--dcu-mono); }
 .dcu-roots { display:flex; flex-direction:column; gap:3px; font:10.5px var(--dcu-mono); color:var(--dcu-muted); }
 .dcu-settings { display:flex; flex-direction:column; gap:16px; }
@@ -976,7 +999,134 @@ function ClusterHealth({ data, hosts, onRefresh }) {
   )
 }
 
+/* ------------------------------------------------------------------ 主机表（CLUSTER-1 的表格形态，与卡片并存） */
+function HostTable({ hosts }) {
+  const [expanded, setExpanded] = useState({})
+  const toggle = (nodeId) => setExpanded((current) => ({ ...current, [nodeId]: !current[nodeId] }))
+  return h(
+    'div',
+    { className: 'dcu-table-wrap' },
+    h(
+      'table',
+      { className: 'dcu-table dcu-hosts-table' },
+      h(
+        'thead',
+        null,
+        h(
+          'tr',
+          null,
+          h('th', null, '主机'),
+          h('th', null, '状态'),
+          h('th', null, 'OS'),
+          h('th', null, 'mesh IP'),
+          h('th', null, 'CPU'),
+          h('th', null, '内存'),
+          h('th', null, '网络'),
+          h('th', null, 'worker'),
+          h('th', null, '能力'),
+          h('th', null, 'agents'),
+        ),
+      ),
+      h(
+        'tbody',
+        null,
+        hosts.flatMap((host) => {
+          const cond = nodeCondition(host)
+          const level = NODE_LEVEL[cond]
+          const metrics = host.metrics || {}
+          const cpu = num(metrics.cpu_percent)
+          const mem = num(metrics.mem_percent)
+          const workers = num(metrics.workers)
+          const maxWorkers = num(metrics.max_workers)
+          const agents = host.agents || []
+          const key = host.node_id
+          const isOpen = Boolean(expanded[key])
+          const head = h(
+            'tr',
+            {
+              key,
+              className: 'dcu-host-row',
+              'data-state': level,
+              onClick: () => toggle(key),
+              title: '点击展开/收起该主机的 agent 列表',
+            },
+            h(
+              'td',
+              null,
+              h(
+                'span',
+                { className: 'dcu-host-cell' },
+                h(Dot, { tone: toneOfNode(host) }),
+                h('b', { title: key }, key),
+                host.role === 'router' ? h('span', { className: 'dcu-chip' }, 'router') : null,
+              ),
+            ),
+            h('td', null, h('span', { className: 'dcu-status-pill', 'data-state': level }, NODE_TEXT[cond])),
+            h('td', null, host.os || '—'),
+            h('td', { className: 'dcu-mono' }, host.mesh_ip || '—'),
+            h('td', { className: 'num' }, cpu === null ? '—' : percent(cpu)),
+            h('td', { className: 'num' }, mem === null ? '—' : `${Math.round(mem)}% · ${Math.round(num(metrics.mem_used_mb) || 0)}/${Math.round(num(metrics.mem_total_mb) || 0)}MB`),
+            h('td', { className: 'num' }, metrics.net_in_rate === null || metrics.net_in_rate === undefined ? '—' : `↓${rateText(metrics.net_in_rate, metrics.net_unit)} ↑${rateText(metrics.net_out_rate, metrics.net_unit)}`),
+            h('td', { className: 'num' }, workers === null ? '—' : `${workers}/${maxWorkers ?? '?'}`),
+            h('td', { className: 'num' }, agents.length),
+            h('td', null, isOpen ? '收起' : `展开 ${agents.length}`),
+          )
+          if (!isOpen) return [head]
+          return [
+            head,
+            h(
+              'tr',
+              { key: `${key}-agents` },
+              h(
+                'td',
+                { colSpan: 10 },
+                agents.length === 0
+                  ? h('div', { className: 'dcu-empty-cell' }, '该节点没有注册能力')
+                  : h(
+                      'table',
+                      { className: 'dcu-agent-table' },
+                      h('thead', null, h('tr', null, h('th', null, 'agent / cap_id'), h('th', null, 'kind'), h('th', null, '运行状态'), h('th', null, '当前任务'), h('th', null, '说明'))),
+                      h(
+                        'tbody',
+                        null,
+                        agents.map((agent) =>
+                          h(
+                            'tr',
+                            { key: agent.cap_id },
+                            h('td', { className: 'dcu-mono' }, agent.cap_id),
+                            h('td', null, agent.kind),
+                            h('td', null, h(Dot, { tone: toneOfAgent(agent) }), agent.status),
+                            h('td', { className: 'dcu-mono' }, agent.current_task || '—'),
+                            h('td', { className: 'dcu-muted' }, agent.description || '—'),
+                          ),
+                        ),
+                      ),
+                    ),
+              ),
+            ),
+          ]
+        }),
+      ),
+    ),
+  )
+}
+
 function Overview({ data, error, history }) {
+  const [view, setView] = useState(() => {
+    try {
+      return localStorage.getItem('dcu-host-view') === 'table' ? 'table' : 'cards'
+    } catch {
+      return 'cards'
+    }
+  })
+  const chooseView = (next) => {
+    setView(next)
+    try {
+      localStorage.setItem('dcu-host-view', next)
+    } catch {
+      /* 隐私模式下 localStorage 可能不可用，视图仍可切换 */
+    }
+  }
   if (error && !data) return h('div', { className: 'dcu-error' }, error)
   if (!data) return h('div', { className: 'dcu-muted' }, '读取中…')
   const hosts = (data.items || []).map((host) => ({ ...host, history: mergeHistory(host.history, history[host.node_id]) }))
@@ -988,7 +1138,7 @@ function Overview({ data, error, history }) {
     h(HealthStrip, { data }),
     h(
       'div',
-      { className: 'dcu-workbench' },
+      { className: 'dcu-workbench', 'data-view': view },
       h(
         'div',
         { className: 'dcu-fleet' },
@@ -996,10 +1146,19 @@ function Overview({ data, error, history }) {
           'div',
           { className: 'dcu-rule' },
           h('span', { className: 'dcu-rule-title' }, '节点运行状况'),
-          h('span', { className: 'dcu-rule-note' }, `${hosts.length} 台 · 明细默认折叠`),
+          h('span', { className: 'dcu-rule-note' }, `${hosts.length} 台 · ${view === 'table' ? '点击行展开 agents' : '明细默认折叠'}`),
+          h('span', { className: 'dcu-spacer' }),
+          h(
+            'span',
+            { className: 'dcu-viewswitch', role: 'group', 'aria-label': '主机展示方式' },
+            h('button', { type: 'button', 'data-active': String(view === 'cards'), onClick: () => chooseView('cards') }, '卡片'),
+            h('button', { type: 'button', 'data-active': String(view === 'table'), onClick: () => chooseView('table') }, '表格'),
+          ),
         ),
         hosts.length
-          ? h('div', { className: 'dcu-cards' }, hosts.map((host) => h(HostCard, { key: host.node_id, host })))
+          ? view === 'table'
+            ? h(HostTable, { hosts })
+            : h('div', { className: 'dcu-cards' }, hosts.map((host) => h(HostCard, { key: host.node_id, host })))
           : h('div', { className: 'dcu-empty' }, '还没有节点注册到控制面。'),
         h(ResourceBars, { hosts }),
       ),
@@ -1263,8 +1422,11 @@ function SyncView({ onChanged }) {
     if (!selected) return
     setBusy(true)
     try {
-      await postJSON('/workspace/sync/retry', { run_id: selected.id })
-      await loadRuns(selected.id)
+      // 节点级失败的重试会返回一轮新 run（parent_run 指向旧 run），所以以服务端返回的 id 为准。
+      const data = await postJSON('/workspace/sync/retry', { run_id: selected.id })
+      const runId = (data.run && data.run.id) || selected.id
+      await loadRuns(runId)
+      setSelected(data.run || null)
       if (onChanged) onChanged()
     } catch (failure) {
       setError(String(failure.message || failure))

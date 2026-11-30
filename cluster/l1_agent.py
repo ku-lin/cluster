@@ -315,6 +315,7 @@ class Agent:
         worker.status = "done" if status == "done" else "failed"
         worker.ended_at = time.time()
         worker.error = payload.get("error")
+        print(f"[{self.node_id}] task {worker.task_id} {status} cap={cap.cap_id} worker={worker.worker_id} ms={payload.get('elapsed_ms')} error={payload.get('error')}", flush=True)
         self._report_result(worker.task_id, payload)
 
     # ---------------------------------------------------------- HTTP
@@ -339,7 +340,11 @@ class Agent:
                 return 200, {"node_id": self.node_id, "workers": [w.to_dict() for w in self.workers.values()]}
         if method == "POST" and path == "/invoke":
             body = body or {}
-            return 200, self.invoke_local(str(body.get("cap_id", "")), body.get("args") or {}, float(body.get("timeout", 30)))
+            cap_id = str(body.get("cap_id", ""))
+            started = time.time()
+            result = self.invoke_local(cap_id, body.get("args") or {}, float(body.get("timeout", 30)))
+            print(f"[{self.node_id}] invoke {cap_id} ok={bool(result.get('ok'))} ms={round((time.time()-started)*1000,1)} error={result.get('error')}")
+            return 200, result
         if method == "POST" and path == "/tasks":
             return 200, self.submit_task(body or {})
         if method == "PUT" and path == "/plugins/reload":

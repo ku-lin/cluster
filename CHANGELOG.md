@@ -3,6 +3,43 @@
 本仓库的版本号按 [SemVer](https://semver.org/lang/zh-CN/) 解释：`vX.Y.Z` 是**仓库**的发布版本；
 `dsh-plugin/package.json` 的版本是**插件包自身**的版本，二者独立维护（首次发布时一一对应）。
 
+## dsh-cluster-ui 1.2.1 — 2026-11-30
+
+**主机区新增「卡片 / 表格」双视图；工作区同步补上节点级失败的重试与离线节点显式标记。**
+
+### 变更
+
+- **主机表视图（CLUSTER-1 验收的表格形态）**：节点区右上角切「卡片 / 表格」。
+  表格按验收字段排列：主机、状态、OS、mesh IP、CPU、内存、网络、worker、能力数、agents；
+  点击一行展开该主机的 agent 表（cap_id、kind、运行状态、当前任务、说明）。
+  字段缺失一律显示 `—`，不用 0 冒充；表格只读，不新增任何写接口。
+  切到表格时右侧任务/同步栏下沉为两列，表格占满内容区，避免 10 列被窄栏截断。
+- **离线节点写入同步结果**：`wssync` 现在把控制面已知但离线的节点也写进
+  `run.nodes`（status=unreachable + “节点离线，未参与本轮同步”），不再只列在线节点。
+- **节点级失败可重试**：当一轮同步因“可用节点不足”失败、没有逐文件失败项时，
+  `POST /workspace/sync/retry` 会带新清单重跑一轮，新 run 的 `parent_run` 指向旧 run；
+  面板以服务端返回的新 run id 为准。节点恢复后可直接从同步页重试。
+- **Agent 侧日志补齐**：`/invoke` 与 worker 任务执行现在会各打一行
+  （cap_id / task_id / worker / 耗时 / 错误），目标节点日志可独立核对任务分派结果。
+
+### 验证
+
+- 双机真机（Windows win-node + Kali kali-node，同一控制面）：
+  - 主机表 2 行 × 10 列，kali 行展开 6 个 agent；win CPU 17% / 内存 83% / worker 0/4 / 能力 6，
+    kali 0% / 10% / 0/4 / 6。同刻 JSON 与表格快照在 `docs/evidence/cluster-1/20261130T031405Z/`。
+  - Router 对话框走 L2 跑 `skill:kalisys@1.0.0` → `t-22a0b74d @ kali-node 20.3ms`；
+    控制面与 kali 节点日志同 task id；断开 kali 后同一指令返回 `unreachable`。
+  - 工作区 `verify-1130`：创建后首轮复制 3 个文件；注入冲突后 `newest` 由 kali 胜出并写回 win；
+    停掉 kali 的一轮 `failed`（kali=unreachable），恢复后重试生成 `sync-e9780342`（parent=旧 run）→ `done`，4 文件一致。
+- 仓库测试：`python -m unittest discover -s tests` → **46 tests OK**；
+  `python -m cluster selfcheck` → **9/9 通过**。
+
+### 已知限制
+
+- 表格视图在 <920px 宽度下横向滚动；这是 10 列验收字段的取舍。
+- 冲突处理仍是 `newest` / `prefer:<node>` 自动裁决，没有逐文件手工选择/三方合并。
+- 重试是“整轮重跑”，没有单节点/单文件粒度；单节点重试仍待做。
+
 ## dsh-cluster-ui 1.2.0 — 2026-11-26
 
 **首屏结构性重做：从「一叠等权卡片」改为「状态带 + 指标条 + 工作台」三段式。
