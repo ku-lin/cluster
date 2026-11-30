@@ -1,0 +1,2 @@
+[control:win-router] {'task': 't-dd33dfd0', 'event': 'dispatched', 'node': 'kali-node', 'worker': 'w-b6469d77', 'cap': 'skill:kalisys@1.0.0', 'router': 'win-router'}
+[control:win-router] {'task': 't-22a0b74d', 'event': 'dispatched', 'node': 'kali-node', 'worker': 'w-67bee8ee', 'cap': 'skill:kalisys@1.0.0', 'router': 'win-router'}

@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "out": ".cache\\cl45-sync-failed.png",
+  "bytes": 171555,
+  "mode": "sync-failed",
+  "state": {
+    "title": "DeepSeek Harness",
+    "hasHealth": true,
+    "hasNodes": true,
+    "text": "新会话\nCtrl\n+\nAlt\n+\nN\n插件\n自动化任务\nCluster\nIG5 逆向工作台\n工作区\n历史会话\n工作区\nRouter\n新会话\n收起\ndsh_superagent\n大三上\n模块harness\n26大数据\ncluster\n网络攻防社\ndeepseek_harness\n取证ag\nwp\n1_moectf_pwn\n渗透\nark\n2026龙信杯\nQQ 黑话学习\nQQ 聊天\nqq\nskills&mcp\nwww\njava-deserialization-lab\nppt\n自适应\ndsh_work_place\npwn_nssctf\nlingpos\nctf_agent\nshare\nRouter\nRouter 对话\nRouter 工作区\n任务板\n枯麟\nCluster\n2/2 节点 · 12 能力 · 每 5s 刷新\n刷新\nRouter · 常驻20 轮 · Router：kali-node 上 skill:uppercase@1.0.0 失败：unreach…展开对话\n总览\n工作区同步\n集群实时状态\n集群运行正常\n\n2 / 2 台节点在线 · 0 个任务运行中 · 每 5 秒自动刷新\n\n节点连接"
+  },
+  "consoleErrors": [
+    {
+      "type": "log",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:3099/pin-session/pins"
+    }
+  ],
+  "clusterRequests": [
+    {
+      "url": "/cluster-ui/api/router/transcript?limit=20",
+      "status": 200
+    },
+    {
+      "url": "/cluster-ui/api/hosts",
+      "status": 200
+    },
+    {
+      "url": "/cluster-ui/api/workspaces",
+      "status": 200
+    },
+    {
+      "url": "/cluster-ui/api/workspace/sync/status",
+      "status": 200
+    },
+    {
+      "url": "/cluster-ui/api/workspace/sync/status?run_id=sync-218b03c7",
+      "status": 200
+    },
+    {
+      "url": "/cluster-ui/api/hosts",
+      "status": 200
+    }
+  ],
+  "capturedAt": "2026-11-30T03:03:59.836Z"
+}

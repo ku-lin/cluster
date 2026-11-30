@@ -1,0 +1,54 @@
+{
+  "captured_at_local": "2026-11-30T11:14:05+0800",
+  "files": [
+    {
+      "file": "control-state.json",
+      "url": "https://127.0.0.1:18100/control/state",
+      "bytes": 8722,
+      "sha256": "1730b0c964ef2d2a0c00d861be776ba515ba156c9aa6ee769cdca874dbfe0346",
+      "fetched_at": "2026-11-30T11:14:05+0800"
+    },
+    {
+      "file": "win-metrics.json",
+      "url": "https://127.0.0.1:17100/metrics",
+      "bytes": 491,
+      "sha256": "d4b6395cfdd01a7aefd4de6302c345c578b64683d8ae63501c3874a1b5dd3cf2",
+      "fetched_at": "2026-11-30T11:14:05+0800"
+    },
+    {
+      "file": "win-workers.json",
+      "url": "https://127.0.0.1:17100/workers",
+      "bytes": 38,
+      "sha256": "f76a8bec7a5aa1fdb8f962b471feaf10c22730709ff4cc60fe2c954c20d05e19",
+      "fetched_at": "2026-11-30T11:14:05+0800"
+    },
+    {
+      "file": "win-caps.json",
+      "url": "https://127.0.0.1:17100/caps",
+      "bytes": 3295,
+      "sha256": "3656c1467c83459f138a4ce1f1d90b542de93fd09151b5b8af7bfa877c1064d2",
+      "fetched_at": "2026-11-30T11:14:05+0800"
+    },
+    {
+      "file": "kali-metrics.json",
+      "url": "https://192.168.70.145:17100/metrics",
+      "bytes": 477,
+      "sha256": "12e7e40be77b89f5e4ad1f7dabbf9b6b31f2d6f47263f5441bd97ecbd019739f",
+      "fetched_at": "2026-11-30T11:14:05+0800"
+    },
+    {
+      "file": "kali-workers.json",
+      "url": "https://192.168.70.145:17100/workers",
+      "bytes": 39,
+      "sha256": "9cf4f14cf1b671e352a3318034725abef4ef0ad897f34983b0871048b2a91945",
+      "fetched_at": "2026-11-30T11:14:05+0800"
+    },
+    {
+      "file": "kali-caps.json",
+      "url": "https://192.168.70.145:17100/caps",
+      "bytes": 3491,
+      "sha256": "3328375a83790bccb8a9c13460ae2e8a2f169f9c0c000ba429c42075478c8269",
+      "fetched_at": "2026-11-30T11:14:05+0800"
+    }
+  ]
+}

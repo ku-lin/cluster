@@ -1,0 +1,1 @@
+[kali-node] task t-22a0b74d done cap=skill:kalisys@1.0.0 worker=w-67bee8ee ms=20.3 error=None

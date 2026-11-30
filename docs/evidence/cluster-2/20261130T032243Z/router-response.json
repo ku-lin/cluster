@@ -1,0 +1,26 @@
+{
+  "role": "router",
+  "text": "任务 t-22a0b74d 完成 @kali-node（20.3ms）：{\"host\": \"kali\", \"os\": \"Linux\", \"release\": \"7.2.15+kali-amd64\", \"machine\": \"x86_64\", \"python\": \"3.13.12\", \"pid\": 2991, \"ts\": 1796008964.198592}",
+  "ts": 1796008964.305571,
+  "actions": [
+    {
+      "kind": "task",
+      "task_id": "t-22a0b74d",
+      "cap_id": "skill:kalisys@1.0.0",
+      "node_id": "kali-node",
+      "status": "done",
+      "output": {
+        "host": "kali",
+        "os": "Linux",
+        "release": "7.2.15+kali-amd64",
+        "machine": "x86_64",
+        "python": "3.13.12",
+        "pid": 2991,
+        "ts": 1796008964.198592
+      },
+      "error": null,
+      "elapsed_ms": 20.3
+    }
+  ],
+  "elapsed_ms": 364.8
+}

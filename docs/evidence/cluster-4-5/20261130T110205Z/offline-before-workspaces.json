@@ -1,0 +1,308 @@
+{
+  "items": [
+    {
+      "name": "demo",
+      "created": 1795183865.9166186,
+      "policy": "newest",
+      "roots": {
+        "kali-node": "~/cluster-test/workspaces/demo",
+        "win-node": "S:\\cluster\\.state\\workspaces\\demo"
+      },
+      "seeded": true,
+      "last_run": "sync-791c3d44",
+      "last_status": "done",
+      "seed": {
+        "ok": true,
+        "node_id": "win-node",
+        "root": "S:\\cluster\\.state\\workspaces\\demo",
+        "files": [
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\demo\\README.md",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\demo\\tasks.json",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\demo\\notes\\hello.txt",
+            "ok": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "gui-ws",
+      "created": 1795184506.0213807,
+      "policy": "newest",
+      "roots": {
+        "kali-node": "~/cluster-test/workspaces/gui-ws",
+        "win-node": "S:\\cluster\\.state\\workspaces\\gui-ws"
+      },
+      "seeded": true,
+      "last_run": "sync-6237a55e",
+      "last_status": "done",
+      "seed": {
+        "ok": true,
+        "node_id": "win-node",
+        "root": "S:\\cluster\\.state\\workspaces\\gui-ws",
+        "files": [
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\gui-ws\\README.md",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\gui-ws\\tasks.json",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\gui-ws\\notes\\hello.txt",
+            "ok": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "ui-check",
+      "created": 1795239023.8079517,
+      "policy": "newest",
+      "roots": {
+        "kali-node": "~/cluster-test/workspaces/ui-check",
+        "win-node": "S:\\cluster\\.state\\workspaces\\ui-check"
+      },
+      "seeded": true,
+      "last_run": "sync-50d89203",
+      "last_status": "done",
+      "seed": {
+        "ok": true,
+        "node_id": "win-node",
+        "root": "S:\\cluster\\.state\\workspaces\\ui-check",
+        "files": [
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\ui-check\\README.md",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\ui-check\\tasks.json",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\ui-check\\notes\\hello.txt",
+            "ok": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "verify-1130",
+      "created": 1796007380.26254,
+      "policy": "newest",
+      "roots": {
+        "kali-node": "~/cluster-test/workspaces/verify-1130",
+        "win-node": "S:\\cluster\\.state\\workspaces\\verify-1130"
+      },
+      "seeded": true,
+      "last_run": "sync-b121717f",
+      "last_status": "done",
+      "seed": {
+        "ok": true,
+        "node_id": "win-node",
+        "root": "S:\\cluster\\.state\\workspaces\\verify-1130",
+        "files": [
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\verify-1130\\README.md",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\verify-1130\\tasks.json",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "S:\\cluster\\.state\\workspaces\\verify-1130\\notes\\hello.txt",
+            "ok": true,
+            "error": null
+          }
+        ]
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "name": "demo",
+      "policy": "newest",
+      "created": 1795183865.9166186,
+      "last_status": "done",
+      "last_run": "sync-791c3d44",
+      "last": {
+        "id": "sync-791c3d44",
+        "status": "done",
+        "policy": "prefer:kali-node",
+        "attempt": 1,
+        "created": 1795188595.5787206,
+        "finished": 1795188595.805825,
+        "counts": {
+          "files": 4,
+          "in_sync": 4,
+          "copied": 0,
+          "conflicts": 0,
+          "failed": 0
+        },
+        "nodes": [
+          {
+            "node_id": "kali-node",
+            "status": "ready",
+            "written": 0,
+            "manifest_files": 4,
+            "errors": []
+          },
+          {
+            "node_id": "win-node",
+            "status": "ready",
+            "written": 0,
+            "manifest_files": 4,
+            "errors": []
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "name": "gui-ws",
+      "policy": "newest",
+      "created": 1795184506.0213807,
+      "last_status": "done",
+      "last_run": "sync-6237a55e",
+      "last": {
+        "id": "sync-6237a55e",
+        "status": "done",
+        "policy": "newest",
+        "attempt": 1,
+        "created": 1795184507.1010118,
+        "finished": 1795184508.690583,
+        "counts": {
+          "files": 3,
+          "in_sync": 0,
+          "copied": 3,
+          "conflicts": 0,
+          "failed": 0
+        },
+        "nodes": [
+          {
+            "node_id": "kali-node",
+            "status": "ready",
+            "written": 3,
+            "manifest_files": 0,
+            "errors": []
+          },
+          {
+            "node_id": "win-node",
+            "status": "ready",
+            "written": 0,
+            "manifest_files": 3,
+            "errors": []
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "name": "ui-check",
+      "policy": "newest",
+      "created": 1795239023.8079517,
+      "last_status": "done",
+      "last_run": "sync-50d89203",
+      "last": {
+        "id": "sync-50d89203",
+        "status": "done",
+        "policy": "newest",
+        "attempt": 1,
+        "created": 1795239024.3212342,
+        "finished": 1795239025.0406485,
+        "counts": {
+          "files": 3,
+          "in_sync": 0,
+          "copied": 3,
+          "conflicts": 0,
+          "failed": 0
+        },
+        "nodes": [
+          {
+            "node_id": "kali-node",
+            "status": "ready",
+            "written": 3,
+            "manifest_files": 0,
+            "errors": []
+          },
+          {
+            "node_id": "win-node",
+            "status": "ready",
+            "written": 0,
+            "manifest_files": 3,
+            "errors": []
+          }
+        ],
+        "error": null
+      }
+    },
+    {
+      "name": "verify-1130",
+      "policy": "newest",
+      "created": 1796007380.26254,
+      "last_status": "done",
+      "last_run": "sync-b121717f",
+      "last": {
+        "id": "sync-b121717f",
+        "status": "done",
+        "policy": "newest",
+        "attempt": 1,
+        "created": 1796007437.0569,
+        "finished": 1796007437.3727734,
+        "counts": {
+          "files": 4,
+          "in_sync": 3,
+          "copied": 1,
+          "conflicts": 1,
+          "failed": 0
+        },
+        "nodes": [
+          {
+            "node_id": "kali-node",
+            "status": "ready",
+            "written": 0,
+            "manifest_files": 4,
+            "errors": []
+          },
+          {
+            "node_id": "win-node",
+            "status": "ready",
+            "written": 1,
+            "manifest_files": 4,
+            "errors": []
+          }
+        ],
+        "error": null
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "node_id": "kali-node",
+      "os": "linux"
+    },
+    {
+      "node_id": "win-node",
+      "os": "windows"
+    }
+  ]
+}

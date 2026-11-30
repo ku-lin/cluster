@@ -1,0 +1,30 @@
+{
+  "captured_at": "2026-11-30T11:09:31+0800",
+  "records": [
+    {
+      "case": "gateway-no-token",
+      "status": 401,
+      "body": "{\"error\": \"unauthorized\", \"hint\": \"需要 token：Authorization: Bearer <state_dir>/ui/token\"}"
+    },
+    {
+      "case": "gateway-bad-token",
+      "status": 401,
+      "body": "{\"error\": \"unauthorized\", \"hint\": \"需要 token：Authorization: Bearer <state_dir>/ui/token\"}"
+    },
+    {
+      "case": "gateway-with-token",
+      "status": 200,
+      "body": "{\"upstream\": {\"control\": \"https://127.0.0.1:18100\", \"ok\": true, \"rtt_ms\": 12.4, \"ts\": 1796008171.2824686}, \"router\": {\"node_id\": \"win-router\", \"url\": \"https://0.0.0.0:18100\", \"peers\": [], \"quorum\": 1, \"uptime_s\": 2640.9, \"policy\": {\"cpu_percent_max\": 92.0, \"mem_percent_max\": 92.0, \"net_bytes_per_sec_max\": 0, \"max_workers\": 4}}, \"summary\": {\"nodes\": 2, \"alive\": 2, \"agents\": 12, \"tasks_running\": 0, \"tasks_total\": 1}, \"quorum\": 1, \"peers\": [], \"queue\": {\"counts\": {\"waiting\": 0, \"running\": 0, \"done\": 1, \"failed\": 0, \"cancelled\": 0, \"unknown\": 0}, \"total\": 1}, \"workspaces\": [{\"name\": \"verify-1130\", \"policy\": \"newest\", \"created\": 1796007380.26254, \"last_status\": \"done\", \"last_run\": \"sync-e9780342\", \"last\": {\"id\": \"sync-e9780342\", \"status\": \"done\", \"policy\": \"newest\", \"attempt\": 1, \"created\": 1796007780.6429555, \"finished\": 1796007780.7704973, \"counts\": {\"files\": 4, \"in_sync\": 4, \"copied\": 0, \"conflicts\": 0, \"failed\": 0}, \"nodes\": [{\"node_id\": \"kali-node\", \"status\": \"ready\", \"written\": 0, \"ma"
+    },
+    {
+      "case": "dashboard-no-client-cert",
+      "status": null,
+      "body": "SSLError: [SSL: TLSV13_ALERT_CERTIFICATE_REQUIRED] tlsv13 alert certificate required (_ssl.c:2648)"
+    },
+    {
+      "case": "dashboard-with-client-cert",
+      "status": 200,
+      "body": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<title>cluster · 集群面板</title>\n<style>\n  :root { color-scheme: dark; }\n  * { box-sizing: border-box; }\n  body { margin: 0; background: #0d1117; color: #c9d1d9; font: 14px/1.5 -apple-system, \"Segoe UI\", \"Microsoft YaHei\", sans-serif; }\n  header { padding: 16px 22px; border-bottom: 1px solid #21262d; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }\n  h1 { font-size: 17px; margin: 0; letter-spacing: .5px; }\n  .muted { color: #8b949e; font-size: 12px; }\n  main { padding: 18px 22px 40px; display: grid; gap: 18px; }\n  section { background: #11151c; border: 1px solid #21262d; border-radius: 8px; padding: 14px 16px; }\n  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: #8b949e; margin: 0 0 10px; }\n  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }\n  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #1b2029; white-space: nowrap"
+    }
+  ]
+}

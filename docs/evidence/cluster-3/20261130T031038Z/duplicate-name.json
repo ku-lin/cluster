@@ -1,0 +1,11 @@
+{
+  "request": {
+    "name": "verify-1130",
+    "policy": "newest",
+    "seed": true
+  },
+  "status": 400,
+  "body": {
+    "error": "工作区已存在: verify-1130"
+  }
+}

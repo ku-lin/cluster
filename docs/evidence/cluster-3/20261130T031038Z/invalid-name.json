@@ -1,0 +1,11 @@
+{
+  "request": {
+    "name": "bad/name",
+    "policy": "newest",
+    "seed": true
+  },
+  "status": 400,
+  "body": {
+    "error": "工作区名不合法（不能为空，不能含 \\ / : * ? \" < > |）"
+  }
+}

@@ -1,0 +1,62 @@
+﻿{
+    "run":  {
+                "id":  "sync-218b03c7",
+                "workspace":  "verify-1130",
+                "status":  "failed",
+                "policy":  "newest",
+                "created":  1796007725.4206998,
+                "updated":  1796007730.455882,
+                "finished":  1796007730.4558825,
+                "attempt":  1,
+                "parent_run":  null,
+                "nodes":  {
+                              "kali-node":  {
+                                                "node_id":  "kali-node",
+                                                "os":  "linux",
+                                                "root":  "~/cluster-test/workspaces/verify-1130",
+                                                "status":  "unreachable",
+                                                "manifest_files":  0,
+                                                "written":  0,
+                                                "unchanged":  0,
+                                                "errors":  [
+                                                               "unreachable https://192.168.70.145:17100/invoke: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"
+                                                           ]
+                                            },
+                              "win-node":  {
+                                               "node_id":  "win-node",
+                                               "os":  "windows",
+                                               "root":  "S:\\cluster\\.state\\workspaces\\verify-1130",
+                                               "status":  "ready",
+                                               "manifest_files":  4,
+                                               "written":  0,
+                                               "unchanged":  0,
+                                               "errors":  [
+
+                                                          ],
+                                               "skipped":  [
+
+                                                           ],
+                                               "exists":  true
+                                           }
+                          },
+                "items":  [
+
+                          ],
+                "conflicts":  [
+
+                              ],
+                "counts":  {
+                               "files":  0,
+                               "in_sync":  0,
+                               "copied":  0,
+                               "conflicts":  0,
+                               "failed":  0
+                           },
+                "error":  "可用节点不足（1），无法比对；检查各节点 skill:ws 是否在线",
+                "log":  [
+                            "11:02:05 目标节点 [\u0027kali-node\u0027, \u0027win-node\u0027]（已知 2，离线 0）",
+                            "11:02:10 可用节点不足（1），无法比对；检查各节点 skill:ws 是否在线"
+                        ],
+                "retried_by":  "sync-e9780342"
+            }
+}
