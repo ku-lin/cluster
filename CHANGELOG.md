@@ -3,6 +3,22 @@
 本仓库的版本号按 [SemVer](https://semver.org/lang/zh-CN/) 解释：`vX.Y.Z` 是**仓库**的发布版本；
 `dsh-plugin/package.json` 的版本是**插件包自身**的版本，二者独立维护（首次发布时一一对应）。
 
+## core — 2026-12-03
+
+**已知问题三项修复（各一项一提交，均有 Kali 实测证据）。**
+
+- **MCP 偶发 `can't start new thread`**：根因是 worker 内线程默认 8MB 栈 + glibc 每线程 64MB
+  malloc arena 叠加 `RLIMIT_AS`（实测 VmPeak 102MB）。修法：worker 启动即 `threading.stack_size(512KB)`、
+  子进程设 `MALLOC_ARENA_MAX=2`、`--worker-mem-mb` 低于 128MB 钳制并告警、线程创建失败抛出指名限额的错误。
+  证据 `docs/evidence/fix-a-mcp-threads-20261203/`（修复前 5/10 失败 → 修复后 0/10）。
+- **watchdog 误杀长 sleep 任务**：worker 每 0.5s 写心跳文件，watchdog 只在「CPU 与心跳都停」时判卡死；
+  新增 `selftest-deadlock`（SIGSTOP 真冻结）用于验证仍会杀。证据 `docs/evidence/fix-c-watchdog-heartbeat-20261203/`
+  （长 sleep 8s 从「3s 被杀」→「done」；真冻结 5.3s 被杀，heartbeat_age 4.9s）。
+- **kill 副本后 ~40s pending**：两个根因——(a) 分派只试一个 URL 就退回 5s 队列并继续挑死节点；
+  (b) 三副本对同一 claim 投票对称互斥。修法：候选地址列表 + 节点冷却 + 同轮换节点重试；
+  claim 版本对齐重试、release 不重复写、路由轮询加抖动。证据 `docs/evidence/fix-b-pending-dispatch-20261203/`
+  （首任务 90s pending → 0.7s；连续 3 轮 9/9 任务 ≤1.0s）。
+
 ## core — 2026-12-02
 
 **Kali 真实实例验证暴露并修复 3 个缺口（Linux 限额语义、partial 重试、启动脚本指标开关）。**
