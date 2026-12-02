@@ -1,0 +1,163 @@
+{
+  "mem_limit_fixed": {
+    "id": "t-55662e27",
+    "status": "failed",
+    "required_caps": {
+      "cap_ids": [
+        "skill:selftest-memhog@1.0.0"
+      ]
+    },
+    "input": {
+      "mb": 512,
+      "hold_s": 2
+    },
+    "timeout": 30,
+    "created": 1796184401.0537658,
+    "updated": 1796184404.8407664,
+    "node_id": "kali-selftest",
+    "worker_id": "w-81687f40",
+    "output": null,
+    "error": "worker_memory_limit: limit=128MB signal=MemoryError backend=rlimit",
+    "reason": null,
+    "submitted_by": "orchestrator",
+    "parent": null,
+    "result_log": [
+      {
+        "ts": 1796184404.840768,
+        "node_id": "kali-selftest",
+        "status": "failed"
+      }
+    ],
+    "cap_id": "skill:selftest-memhog@1.0.0",
+    "elapsed_ms": 1908.2460403442383
+  },
+  "cpu_limit_fixed": {
+    "id": "t-b1bb510b",
+    "status": "failed",
+    "required_caps": {
+      "cap_ids": [
+        "skill:selftest-cpuhog@1.0.0"
+      ]
+    },
+    "input": {
+      "s": 10
+    },
+    "timeout": 30,
+    "created": 1796184405.0919313,
+    "updated": 1796184408.4526725,
+    "node_id": "kali-selftest",
+    "worker_id": "w-521c7baa",
+    "output": null,
+    "error": "worker_cpu_limit: limit=3.00s observed>=limit signal=SIGXCPU backend=rlimit",
+    "reason": null,
+    "submitted_by": "orchestrator",
+    "parent": null,
+    "result_log": [
+      {
+        "ts": 1796184408.4526737,
+        "node_id": "kali-selftest",
+        "status": "failed"
+      }
+    ],
+    "cap_id": "skill:selftest-cpuhog@1.0.0",
+    "elapsed_ms": 3206.4
+  },
+  "concurrency_seen": {
+    "7299": {
+      "task_id": "t-2025c1d1",
+      "limits": {
+        "mem_mb": 128,
+        "cpu_s": 3.0,
+        "wall_s": 40.0,
+        "backend": "rlimit"
+      }
+    },
+    "7302": {
+      "task_id": "t-006eeb1b",
+      "limits": {
+        "mem_mb": 128,
+        "cpu_s": 3.0,
+        "wall_s": 40.0,
+        "backend": "rlimit"
+      }
+    }
+  },
+  "concurrency_results": [
+    {
+      "status": "done",
+      "output": {
+        "busy_s": 2.0,
+        "iterations": 37312217
+      },
+      "error": null
+    },
+    {
+      "status": "done",
+      "output": {
+        "busy_s": 2.0,
+        "iterations": 36529767
+      },
+      "error": null
+    }
+  ],
+  "concurrency_distinct_pids": 2,
+  "nodes_before_offline": [
+    [
+      "kali-a",
+      true
+    ],
+    [
+      "kali-b",
+      true
+    ],
+    [
+      "kali-selftest",
+      true
+    ]
+  ],
+  "killed_kali_b_pid": "7066",
+  "offline_partial_run": {
+    "run": "sync-68aac740",
+    "status": "partial",
+    "nodes": {
+      "kali-a": "ready",
+      "kali-b": "unreachable",
+      "kali-selftest": "ready"
+    }
+  },
+  "retry_after_partial": {
+    "http": 200,
+    "old_run": "sync-68aac740",
+    "new_run": "sync-c16ff882",
+    "parent_run": "sync-68aac740",
+    "body_error": null,
+    "new_run_status": "done",
+    "counts": {
+      "files": 4,
+      "in_sync": 4,
+      "copied": 0,
+      "conflicts": 0,
+      "failed": 0
+    },
+    "nodes": {
+      "kali-a": "ready",
+      "kali-b": "ready",
+      "kali-selftest": "ready"
+    }
+  },
+  "channels_t0": {
+    "http": 0,
+    "udp": 6059,
+    "udp_port": 19110
+  },
+  "channels_t5": {
+    "http": 0,
+    "udp": 6065,
+    "udp_port": 19110
+  },
+  "node_latency": {
+    "kali-a": 0.2,
+    "kali-b": 0.3,
+    "kali-selftest": 0.2
+  }
+}

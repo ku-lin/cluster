@@ -1,0 +1,775 @@
+{
+  "control_state_initial": {
+    "router": {
+      "node_id": "kali-router",
+      "url": "https://0.0.0.0:19100",
+      "peers": [],
+      "quorum": 1,
+      "uptime_s": 272.2,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    },
+    "nodes": [
+      {
+        "node_id": "kali-a",
+        "alive": true,
+        "caps": 14,
+        "metrics": true
+      },
+      {
+        "node_id": "kali-b",
+        "alive": true,
+        "caps": 14,
+        "metrics": true
+      },
+      {
+        "node_id": "kali-selftest",
+        "alive": true,
+        "caps": 17,
+        "metrics": true
+      }
+    ],
+    "tasks": 0,
+    "metrics_channels": {
+      "http": 0,
+      "udp": 405,
+      "udp_port": 19110
+    }
+  },
+  "gateway_no_token": {
+    "status": 401,
+    "body": "{\"error\": \"unauthorized\", \"hint\": \"需要 token：Authorization: Bearer <state_dir>/ui/token\"}"
+  },
+  "gateway_token": {
+    "status": 200,
+    "summary": {
+      "nodes": 3,
+      "alive": 3,
+      "agents": 45,
+      "tasks_running": 0,
+      "tasks_total": 0
+    },
+    "items": 3
+  },
+  "workspace_create": {
+    "status": 200,
+    "workspace": {
+      "name": "kali-real",
+      "created": 1796051819.4504087,
+      "policy": "newest",
+      "roots": {
+        "kali-a": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+        "kali-b": "/home/kali/cluster-test/workspaces-kali/b/kali-real",
+        "kali-selftest": "/home/kali/cluster-test/workspaces-kali/kali-real"
+      },
+      "seeded": true,
+      "last_run": null,
+      "last_status": null,
+      "seed": {
+        "ok": true,
+        "node_id": "kali-a",
+        "root": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+        "files": [
+          {
+            "path": "/home/kali/cluster-test/workspaces-kali/a/kali-real/README.md",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "/home/kali/cluster-test/workspaces-kali/a/kali-real/tasks.json",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "/home/kali/cluster-test/workspaces-kali/a/kali-real/notes/hello.txt",
+            "ok": true,
+            "error": null
+          }
+        ]
+      }
+    },
+    "run": {
+      "id": "sync-cd4775ba",
+      "workspace": "kali-real",
+      "status": "running",
+      "policy": "newest",
+      "created": 1796051819.6787593,
+      "updated": 1796051819.67876,
+      "finished": null,
+      "attempt": 1,
+      "parent_run": null,
+      "defer_conflicts": false,
+      "nodes": {
+        "kali-a": {
+          "node_id": "kali-a",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+          "status": "pending",
+          "manifest_files": 0,
+          "written": 0,
+          "unchanged": 0,
+          "errors": []
+        },
+        "kali-b": {
+          "node_id": "kali-b",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/b/kali-real",
+          "status": "pending",
+          "manifest_files": 0,
+          "written": 0,
+          "unchanged": 0,
+          "errors": []
+        },
+        "kali-selftest": {
+          "node_id": "kali-selftest",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/kali-real",
+          "status": "pending",
+          "manifest_files": 0,
+          "written": 0,
+          "unchanged": 0,
+          "errors": []
+        }
+      },
+      "items": [],
+      "conflicts": [],
+      "counts": {
+        "files": 0,
+        "in_sync": 0,
+        "copied": 0,
+        "conflicts": 0,
+        "failed": 0
+      },
+      "error": null,
+      "log": [
+        "10:16:59 目标节点 ['kali-a', 'kali-b', 'kali-selftest']（已知 3，离线 0）"
+      ]
+    }
+  },
+  "workspace_after_sync": {
+    "status": 200,
+    "workspace": {
+      "name": "kali-real",
+      "created": 1796051819.4504087,
+      "policy": "newest",
+      "roots": {
+        "kali-a": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+        "kali-b": "/home/kali/cluster-test/workspaces-kali/b/kali-real",
+        "kali-selftest": "/home/kali/cluster-test/workspaces-kali/kali-real"
+      },
+      "seeded": true,
+      "last_run": "sync-cd4775ba",
+      "last_status": "done",
+      "seed": {
+        "ok": true,
+        "node_id": "kali-a",
+        "root": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+        "files": [
+          {
+            "path": "/home/kali/cluster-test/workspaces-kali/a/kali-real/README.md",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "/home/kali/cluster-test/workspaces-kali/a/kali-real/tasks.json",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "/home/kali/cluster-test/workspaces-kali/a/kali-real/notes/hello.txt",
+            "ok": true,
+            "error": null
+          }
+        ]
+      }
+    }
+  },
+  "workspace_sync_run": {
+    "status": 200,
+    "run": {
+      "id": "sync-cd4775ba",
+      "workspace": "kali-real",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796051819.6787593,
+      "updated": 1796051820.345271,
+      "finished": 1796051820.345245,
+      "attempt": 1,
+      "parent_run": null,
+      "defer_conflicts": false,
+      "nodes": {
+        "kali-a": {
+          "node_id": "kali-a",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+          "status": "ready",
+          "manifest_files": 3,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "kali-b": {
+          "node_id": "kali-b",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/b/kali-real",
+          "status": "ready",
+          "manifest_files": 0,
+          "written": 3,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": false
+        },
+        "kali-selftest": {
+          "node_id": "kali-selftest",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/kali-real",
+          "status": "ready",
+          "manifest_files": 0,
+          "written": 3,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": false
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "copied",
+          "sha_by_node": {
+            "kali-a": "feeff360b1840f85cc065ac8c1e9d171063b2d41f5039414d69cd0bafb1bdb57"
+          },
+          "size": 271,
+          "from": "kali-a",
+          "to": [
+            "kali-b",
+            "kali-selftest"
+          ],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "copied",
+          "sha_by_node": {
+            "kali-a": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": "kali-a",
+          "to": [
+            "kali-b",
+            "kali-selftest"
+          ],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "copied",
+          "sha_by_node": {
+            "kali-a": "bcdb551074a852952eacfb94f91706a4fda63bb2ee89ebe42b0df347ed2b192d"
+          },
+          "size": 136,
+          "from": "kali-a",
+          "to": [
+            "kali-b",
+            "kali-selftest"
+          ],
+          "error": null
+        }
+      ],
+      "conflicts": [],
+      "counts": {
+        "files": 3,
+        "in_sync": 0,
+        "copied": 6,
+        "conflicts": 0,
+        "failed": 0
+      },
+      "error": null,
+      "log": [
+        "10:16:59 目标节点 ['kali-a', 'kali-b', 'kali-selftest']（已知 3，离线 0）",
+        "10:16:59 文件 3 个：同步 0，待复制 3，冲突 0",
+        "10:16:59 复制 README.md kali-a -> ['kali-b', 'kali-selftest']",
+        "10:17:00 复制 notes/hello.txt kali-a -> ['kali-b', 'kali-selftest']",
+        "10:17:00 复制 tasks.json kali-a -> ['kali-b', 'kali-selftest']",
+        "10:17:00 结束: done 复制 6 失败 0"
+      ]
+    }
+  },
+  "conflict_run": {
+    "status": 200,
+    "run": {
+      "id": "sync-5b455fd6",
+      "workspace": "kali-real",
+      "status": "partial",
+      "policy": "newest",
+      "created": 1796051824.7959774,
+      "updated": 1796051824.870486,
+      "finished": 1796051824.870464,
+      "attempt": 1,
+      "parent_run": null,
+      "defer_conflicts": true,
+      "nodes": {
+        "kali-a": {
+          "node_id": "kali-a",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "kali-b": {
+          "node_id": "kali-b",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/b/kali-real",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "kali-selftest": {
+          "node_id": "kali-selftest",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/kali-real",
+          "status": "ready",
+          "manifest_files": 3,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-a": "feeff360b1840f85cc065ac8c1e9d171063b2d41f5039414d69cd0bafb1bdb57",
+            "kali-b": "feeff360b1840f85cc065ac8c1e9d171063b2d41f5039414d69cd0bafb1bdb57",
+            "kali-selftest": "feeff360b1840f85cc065ac8c1e9d171063b2d41f5039414d69cd0bafb1bdb57"
+          },
+          "size": 271,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "conflict.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-a": "0644356895ba03b4d2ffd65dddee985c73a0854a4d211a221bf3e0ea01d59957",
+            "kali-b": "1f1280ec4c44d8ea907afd35f1d974877de3c7c590ab31b33495072ca95eb593"
+          },
+          "size": 7,
+          "from": "kali-b",
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-a": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "kali-b": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "kali-selftest": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-a": "bcdb551074a852952eacfb94f91706a4fda63bb2ee89ebe42b0df347ed2b192d",
+            "kali-b": "bcdb551074a852952eacfb94f91706a4fda63bb2ee89ebe42b0df347ed2b192d",
+            "kali-selftest": "bcdb551074a852952eacfb94f91706a4fda63bb2ee89ebe42b0df347ed2b192d"
+          },
+          "size": 136,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [
+        {
+          "path": "conflict.txt",
+          "sha_by_node": {
+            "kali-a": "0644356895ba03b4d2ffd65dddee985c73a0854a4d211a221bf3e0ea01d59957",
+            "kali-b": "1f1280ec4c44d8ea907afd35f1d974877de3c7c590ab31b33495072ca95eb593"
+          },
+          "mtime_by_node": {
+            "kali-a": 1796051823693871392,
+            "kali-b": 1796051823693922827
+          },
+          "winner": "kali-b",
+          "policy": "newest",
+          "resolved": false,
+          "resolution": "pending"
+        }
+      ],
+      "counts": {
+        "files": 4,
+        "in_sync": 3,
+        "copied": 0,
+        "conflicts": 1,
+        "failed": 0
+      },
+      "error": "有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+      "log": [
+        "10:17:04 目标节点 ['kali-a', 'kali-b', 'kali-selftest']（已知 3，离线 0）",
+        "10:17:04 文件 4 个：同步 4，待复制 0，冲突 1",
+        "10:17:04 有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+        "10:17:04 结束: partial 复制 0 失败 0"
+      ]
+    }
+  },
+  "conflict_before": {
+    "path": "conflict.txt",
+    "sha_by_node": {
+      "kali-a": "0644356895ba03b4d2ffd65dddee985c73a0854a4d211a221bf3e0ea01d59957",
+      "kali-b": "1f1280ec4c44d8ea907afd35f1d974877de3c7c590ab31b33495072ca95eb593"
+    },
+    "mtime_by_node": {
+      "kali-a": 1796051823693871392,
+      "kali-b": 1796051823693922827
+    },
+    "winner": "kali-b",
+    "policy": "newest",
+    "resolved": false,
+    "resolution": "pending"
+  },
+  "conflict_resolved": {
+    "status": 200,
+    "run": {
+      "id": "sync-5b455fd6",
+      "workspace": "kali-real",
+      "status": "done",
+      "policy": "newest",
+      "created": 1796051824.7959774,
+      "updated": 1796051828.984184,
+      "finished": 1796051828.984185,
+      "attempt": 1,
+      "parent_run": null,
+      "defer_conflicts": true,
+      "nodes": {
+        "kali-a": {
+          "node_id": "kali-a",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 0,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "kali-b": {
+          "node_id": "kali-b",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/b/kali-real",
+          "status": "ready",
+          "manifest_files": 4,
+          "written": 1,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        },
+        "kali-selftest": {
+          "node_id": "kali-selftest",
+          "os": "linux",
+          "root": "/home/kali/cluster-test/workspaces-kali/kali-real",
+          "status": "ready",
+          "manifest_files": 3,
+          "written": 1,
+          "unchanged": 0,
+          "errors": [],
+          "skipped": [],
+          "exists": true
+        }
+      },
+      "items": [
+        {
+          "path": "README.md",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-a": "feeff360b1840f85cc065ac8c1e9d171063b2d41f5039414d69cd0bafb1bdb57",
+            "kali-b": "feeff360b1840f85cc065ac8c1e9d171063b2d41f5039414d69cd0bafb1bdb57",
+            "kali-selftest": "feeff360b1840f85cc065ac8c1e9d171063b2d41f5039414d69cd0bafb1bdb57"
+          },
+          "size": 271,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "conflict.txt",
+          "status": "conflict",
+          "sha_by_node": {
+            "kali-a": "0644356895ba03b4d2ffd65dddee985c73a0854a4d211a221bf3e0ea01d59957",
+            "kali-b": "1f1280ec4c44d8ea907afd35f1d974877de3c7c590ab31b33495072ca95eb593"
+          },
+          "size": 7,
+          "from": "kali-a",
+          "to": [
+            "kali-b",
+            "kali-selftest"
+          ],
+          "error": null,
+          "resolution": "keep:kali-a"
+        },
+        {
+          "path": "notes/hello.txt",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-a": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "kali-b": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335",
+            "kali-selftest": "f7d32bb2b27b132f6ad868fbfcf121a84b2dc1a43283282cb66c998605c39335"
+          },
+          "size": 33,
+          "from": null,
+          "to": [],
+          "error": null
+        },
+        {
+          "path": "tasks.json",
+          "status": "in_sync",
+          "sha_by_node": {
+            "kali-a": "bcdb551074a852952eacfb94f91706a4fda63bb2ee89ebe42b0df347ed2b192d",
+            "kali-b": "bcdb551074a852952eacfb94f91706a4fda63bb2ee89ebe42b0df347ed2b192d",
+            "kali-selftest": "bcdb551074a852952eacfb94f91706a4fda63bb2ee89ebe42b0df347ed2b192d"
+          },
+          "size": 136,
+          "from": null,
+          "to": [],
+          "error": null
+        }
+      ],
+      "conflicts": [
+        {
+          "path": "conflict.txt",
+          "sha_by_node": {
+            "kali-a": "0644356895ba03b4d2ffd65dddee985c73a0854a4d211a221bf3e0ea01d59957",
+            "kali-b": "1f1280ec4c44d8ea907afd35f1d974877de3c7c590ab31b33495072ca95eb593"
+          },
+          "mtime_by_node": {
+            "kali-a": 1796051823693871392,
+            "kali-b": 1796051823693922827
+          },
+          "winner": "kali-a",
+          "policy": "newest",
+          "resolved": true,
+          "resolution": "keep:kali-a",
+          "resolved_by": "manual",
+          "resolved_at": 1796051828.8009982
+        }
+      ],
+      "counts": {
+        "files": 4,
+        "in_sync": 3,
+        "copied": 2,
+        "conflicts": 1,
+        "failed": 0
+      },
+      "error": "有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+      "log": [
+        "10:17:04 目标节点 ['kali-a', 'kali-b', 'kali-selftest']（已知 3，离线 0）",
+        "10:17:04 文件 4 个：同步 4，待复制 0，冲突 1",
+        "10:17:04 有 1 个冲突待处理（保留哪一侧 / 手工合并）",
+        "10:17:04 结束: partial 复制 0 失败 0",
+        "10:17:08 复制 conflict.txt kali-a -> ['kali-b', 'kali-selftest']",
+        "10:17:08 冲突 conflict.txt 人工保留 kali-a -> ['kali-b', 'kali-selftest']（done）"
+      ]
+    }
+  },
+  "conflict_contents": {
+    "a": "from-a",
+    "b": "from-a"
+  },
+  "task_uppercase": {
+    "cmd": "/usr/bin/python3 -m cluster submit --control https://127.0.0.1:19100 --tls-dir .state/tls --cert-name kali --caps {\"cap_ids\": [\"skill:uppercase@1.0.0\"]} --input {\"text\": \"kali-real\"} --wait 30",
+    "stdout": "submitted t-11018fa9 -> pending\n{\n  \"id\": \"t-11018fa9\",\n  \"status\": \"done\",\n  \"required_caps\": {\n    \"cap_ids\": [\n      \"skill:uppercase@1.0.0\"\n    ]\n  },\n  \"input\": {\n    \"text\": \"kali-real\"\n  },\n  \"timeout\": 30,\n  \"created\": 1796051829.1102536,\n  \"updated\": 1796051831.1266675,\n  \"node_id\": \"kali-a\",\n  \"worker_id\": \"w-7ac1342d\",\n  \"output\": {\n    \"upper\": \"KALI-REAL\",\n    \"length\": 9\n  },\n  \"error\": null,\n  \"reason\": null,\n  \"submitted_by\": \"orchestrator\",\n  \"parent\": null,\n  \"result_log\": [\n    {\n      \"ts\": 1796051831.12667,\n      \"node_id\": \"kali-a\",\n      \"status\": \"done\"\n    }\n  ],\n  \"cap_id\": \"skill:uppercase@1.0.0\",\n  \"elapsed_ms\": 30.469655990600586\n}\n",
+    "stderr": "",
+    "returncode": 0
+  },
+  "mcp_resources_list": {
+    "status": 200,
+    "reply": {
+      "role": "router",
+      "text": "任务 t-d6ed2cbb 完成 @kali-a（27.668476104736328ms）：{\"resources\": [{\"uri\": \"test://hello\", \"name\": \"hello\", \"mimeType\": \"text/plain\", \"description\": \"hello resource\"}]}",
+      "ts": 1796051831.9311707,
+      "actions": [
+        {
+          "kind": "task",
+          "task_id": "t-d6ed2cbb",
+          "cap_id": "mcp:full/resources@1.0.0",
+          "node_id": "kali-a",
+          "status": "done",
+          "output": {
+            "resources": [
+              {
+                "uri": "test://hello",
+                "name": "hello",
+                "mimeType": "text/plain",
+                "description": "hello resource"
+              }
+            ]
+          },
+          "error": null,
+          "elapsed_ms": 27.668476104736328
+        }
+      ],
+      "elapsed_ms": 638.5
+    }
+  },
+  "mcp_resources_read": {
+    "status": 200,
+    "reply": {
+      "role": "router",
+      "text": "任务 t-3f24b2aa 完成 @kali-a（30.28726577758789ms）：{\"contents\": [{\"uri\": \"test://hello\", \"mimeType\": \"text/plain\", \"text\": \"hello resource\"}]}",
+      "ts": 1796051832.5713503,
+      "actions": [
+        {
+          "kind": "task",
+          "task_id": "t-3f24b2aa",
+          "cap_id": "mcp:full/resources@1.0.0",
+          "node_id": "kali-a",
+          "status": "done",
+          "output": {
+            "contents": [
+              {
+                "uri": "test://hello",
+                "mimeType": "text/plain",
+                "text": "hello resource"
+              }
+            ]
+          },
+          "error": null,
+          "elapsed_ms": 30.28726577758789
+        }
+      ],
+      "elapsed_ms": 637.5
+    }
+  },
+  "mcp_prompts_get": {
+    "status": 200,
+    "reply": {
+      "role": "router",
+      "text": "任务 t-132f44fc 完成 @kali-a（29.52265739440918ms）：{\"description\": \"greeting prompt\", \"messages\": [{\"role\": \"user\", \"content\": {\"type\": \"text\", \"text\": \"Hello kali\"}}]}",
+      "ts": 1796051833.2094462,
+      "actions": [
+        {
+          "kind": "task",
+          "task_id": "t-132f44fc",
+          "cap_id": "mcp:full/prompts@1.0.0",
+          "node_id": "kali-a",
+          "status": "done",
+          "output": {
+            "description": "greeting prompt",
+            "messages": [
+              {
+                "role": "user",
+                "content": {
+                  "type": "text",
+                  "text": "Hello kali"
+                }
+              }
+            ]
+          },
+          "error": null,
+          "elapsed_ms": 29.52265739440918
+        }
+      ],
+      "elapsed_ms": 636.1
+    }
+  },
+  "mcp_sampling": {
+    "status": 200,
+    "reply": {
+      "role": "router",
+      "text": "任务 t-6406949b 完成 @kali-a（28.296470642089844ms）：[{\"type\": \"text\", \"text\": \"sampled: cluster-mock-sampling: kali-sampling\"}]",
+      "ts": 1796051833.8514903,
+      "actions": [
+        {
+          "kind": "task",
+          "task_id": "t-6406949b",
+          "cap_id": "mcp:full/sampling@1.0.0",
+          "node_id": "kali-a",
+          "status": "done",
+          "output": [
+            {
+              "type": "text",
+              "text": "sampled: cluster-mock-sampling: kali-sampling"
+            }
+          ],
+          "error": null,
+          "elapsed_ms": 28.296470642089844
+        }
+      ],
+      "elapsed_ms": 639.2
+    }
+  },
+  "mcp_unsupported": {
+    "status": 200,
+    "reply": {
+      "role": "router",
+      "text": "任务 t-f58b7ad8 失败 @kali-a：resources op 只支持 list/read: write",
+      "ts": 1796051834.189057,
+      "actions": [
+        {
+          "kind": "task",
+          "task_id": "t-f58b7ad8",
+          "cap_id": "mcp:full/resources@1.0.0",
+          "node_id": "kali-a",
+          "status": "failed",
+          "output": null,
+          "error": "resources op 只支持 list/read: write",
+          "elapsed_ms": 29.994487762451172
+        }
+      ],
+      "elapsed_ms": 335.1
+    }
+  },
+  "selfcheck": {
+    "returncode": 0,
+    "stdout": "cluster selfcheck\n  PASS  L1 metrics sample\n  PASS  L3 capability descriptor\n  PASS  L2 CAS 唯一赢家（8 线程）\n  PASS  L2/L5 准入控制\n  PASS  L4 适配器（skill + mcp）\n  PASS  mTLS 双向认证（无证书被拒）\n  PASS  L2 quorum CAS（3 副本并发认领唯一赢家 + 收敛）\n[selfcheck-node] registered to http://127.0.0.1:35591 with 13 caps\n[control:selfcheck-router] {'task': 't-7e559d0a', 'event': 'dispatched', 'node': 'selfcheck-node', 'worker': 'w-c6d17aca', 'cap': 'skill:uppercase@1.0.0', 'router': 'selfcheck-router'}\n[selfcheck-node] task t-7e559d0a done cap=skill:uppercase@1.0.0 worker=w-c6d17aca pid=6563 ms=33.25152397155762 limits={'mem_mb': 512, 'cpu_s': 30.0, 'wall_s': 25.0, 'backend': 'rlimit'} exit_reason=None error=None\n[control:selfcheck-router] {'task': 't-f141eade', 'event': 'dispatched', 'node': 'selfcheck-node', 'worker': 'w-12c5216a', 'cap': 'mcp:echo/add@1.0.0', 'router': 'selfcheck-router'}\n[selfcheck-node] task t-f141eade done cap=mcp:echo/add@1.0.0 worker=w-12c5216a pid=6576 ms=0.377655029296875 limits={'mem_mb': 512, 'cpu_s': 30.0, 'wall_s': 25.0, 'backend': 'rlimit'} exit_reason=None error=None\n[control:selfcheck-router] {'task': 't-232187cd', 'event': 'dispatched', 'node': 'selfcheck-node', 'worker': 'w-c25cc734', 'cap': 'api:cluster-health@1.0.0', 'router': 'selfcheck-router'}\n[selfcheck-node] task t-232187cd done cap=api:cluster-health@1.0.0 worker=w-c25cc734 pid=6591 ms=12.05587387084961 limits={'mem_mb': 512, 'cpu_s': 30.0, 'wall_s': 25.0, 'backend': 'rlimit'} exit_reason=None error=None\n  PASS  端到端：控制面 + Agent + skill/mcp/api 三种能力\n[cap-node] registered to http://127.0.0.1:51979 with 13 caps\n  PASS  L5 按实时容量决定是否开子智能体\n[control:cap-router] {'task': 't-fa9fc3c4', 'event': 'dispatch-failed', 'reason': 'unreachable http://127.0.0.1:49579/tasks: [Errno 111] Connection refused'}\n\n9/9 checks passed in 9.2s\n",
+    "stderr": ""
+  },
+  "control_dump_keys": [
+    "claims/t-11018fa9",
+    "claims/t-132f44fc",
+    "claims/t-3f24b2aa",
+    "claims/t-6406949b",
+    "claims/t-d6ed2cbb",
+    "claims/t-f58b7ad8",
+    "metrics/kali-a",
+    "metrics/kali-b",
+    "metrics/kali-selftest",
+    "nodes/kali-a",
+    "nodes/kali-b",
+    "nodes/kali-selftest",
+    "tasks/t-11018fa9",
+    "tasks/t-132f44fc",
+    "tasks/t-3f24b2aa",
+    "tasks/t-6406949b",
+    "tasks/t-d6ed2cbb",
+    "tasks/t-f58b7ad8"
+  ]
+}

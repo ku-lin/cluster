@@ -1,0 +1,35 @@
+{
+  "router": {
+    "node_id": "win-router",
+    "url": "https://0.0.0.0:18100",
+    "peers": [],
+    "quorum": 1,
+    "uptime_s": 5938.3,
+    "policy": {
+      "cpu_percent_max": 92.0,
+      "mem_percent_max": 92.0,
+      "net_bytes_per_sec_max": 0,
+      "max_workers": 4
+    }
+  },
+  "nodes": [
+    {
+      "node_id": "kali-node",
+      "alive": true,
+      "caps": 9
+    },
+    {
+      "node_id": "win-node",
+      "alive": true,
+      "caps": 14
+    }
+  ],
+  "task_count": 0,
+  "tasks_inflight": [],
+  "metrics_channels": {
+    "http": 433,
+    "udp": 4286,
+    "udp_port": 18110
+  },
+  "captured_at": "2026-11-30T17:50:56+0800"
+}

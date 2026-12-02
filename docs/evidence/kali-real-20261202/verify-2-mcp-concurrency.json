@@ -1,0 +1,74 @@
+{
+  "mcp_resources_list_retries": [
+    {
+      "task": "t-ab4f96c0",
+      "status": "done",
+      "error": null,
+      "output": {
+        "resources": [
+          {
+            "uri": "test://hello",
+            "name": "hello",
+            "mimeType": "text/plain",
+            "description": "hello resource"
+          }
+        ]
+      }
+    },
+    {
+      "task": "t-984927d3",
+      "status": "done",
+      "error": null,
+      "output": {
+        "resources": [
+          {
+            "uri": "test://hello",
+            "name": "hello",
+            "mimeType": "text/plain",
+            "description": "hello resource"
+          }
+        ]
+      }
+    },
+    {
+      "task": "t-504dc994",
+      "status": "done",
+      "error": null,
+      "output": {
+        "resources": [
+          {
+            "uri": "test://hello",
+            "name": "hello",
+            "mimeType": "text/plain",
+            "description": "hello resource"
+          }
+        ]
+      }
+    }
+  ],
+  "concurrency_cpu": {
+    "running": 0,
+    "pids": [],
+    "tasks": [],
+    "limits": []
+  },
+  "concurrency_cpu_results": [
+    {
+      "status": "done",
+      "output": {
+        "busy_s": 2.0,
+        "iterations": 35344378
+      },
+      "error": null
+    },
+    {
+      "status": "done",
+      "output": {
+        "busy_s": 2.0,
+        "iterations": 35596332
+      },
+      "error": null
+    }
+  ],
+  "concurrency_cpu_pids_after": {}
+}

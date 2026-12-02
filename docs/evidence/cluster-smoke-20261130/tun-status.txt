@@ -1,0 +1,5 @@
+﻿Windows easytier-core: none
+Windows 10.14.14.1 adapter: absent
+Kali:     inet 10.14.14.2/24 brd 10.14.14.255 scope global tun0
+ping 10.14.14.2: 100% loss (see ping.txt)
+UAC -UseTun: operation canceled by user at 2026-11-30 17:46

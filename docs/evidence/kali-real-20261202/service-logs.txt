@@ -1,0 +1,20 @@
+﻿[control:kali-router] {'task': 't-70f64f94', 'event': 'dispatched', 'node': 'kali-selftest', 'worker': 'w-1f3de5a7', 'cap': 'skill:selftest-cpuhog@1.0.0', 'router': 'kali-router'}
+[control:kali-router] {'task': 't-b709a650', 'event': 'dispatched', 'node': 'kali-selftest', 'worker': 'w-1b211877', 'cap': 'skill:selftest-cpuhog@1.0.0', 'router': 'kali-router'}
+[control:kali-router] {'task': 't-55662e27', 'event': 'dispatched', 'node': 'kali-selftest', 'worker': 'w-81687f40', 'cap': 'skill:selftest-memhog@1.0.0', 'router': 'kali-router'}
+[control:kali-router] {'task': 't-b1bb510b', 'event': 'dispatched', 'node': 'kali-selftest', 'worker': 'w-521c7baa', 'cap': 'skill:selftest-cpuhog@1.0.0', 'router': 'kali-router'}
+[control:kali-router] {'task': 't-2025c1d1', 'event': 'dispatched', 'node': 'kali-selftest', 'worker': 'w-727198d5', 'cap': 'skill:selftest-cpuhog@1.0.0', 'router': 'kali-router'}
+[control:kali-router] {'task': 't-006eeb1b', 'event': 'dispatched', 'node': 'kali-selftest', 'worker': 'w-3246d26d', 'cap': 'skill:selftest-cpuhog@1.0.0', 'router': 'kali-router'}
+--- agent-a ---
+[kali-a] registered to https://127.0.0.1:19100 with 14 caps
+[agent:kali-a] listening on https://0.0.0.0:19101 (advertise https://10.14.14.2:19101) caps=14 plugins=6 errors=0
+[kali-a] invoke skill:ws@1.0.0 ok=True ms=28.2 error=None
+[kali-a] invoke skill:ws@1.0.0 ok=True ms=30.0 error=None
+--- selftest ---
+[kali-selftest] registered to https://127.0.0.1:19100 with 17 caps
+[agent:kali-selftest] listening on https://0.0.0.0:19103 (advertise https://10.14.14.2:19103) caps=17 plugins=9 errors=0
+[kali-selftest] task t-55662e27 failed cap=skill:selftest-memhog@1.0.0 worker=w-81687f40 pid=7249 ms=1908.2460403442383 limits={'mem_mb': 128, 'cpu_s': 3.0, 'wall_s': 40.0, 'backend': 'rlimit'} exit_reason=worker_memory_limit: limit=128MB signal=MemoryError backend=rlimit error=worker_memory_limit: limit=128MB signal=MemoryError backend=rlimit
+[kali-selftest] task t-b1bb510b failed cap=skill:selftest-cpuhog@1.0.0 worker=w-521c7baa pid=7267 ms=3206.4 limits={'mem_mb': 128, 'cpu_s': 3.0, 'wall_s': 40.0, 'backend': 'rlimit'} exit_reason=worker_cpu_limit: limit=3.00s observed>=limit signal=SIGXCPU backend=rlimit error=worker_cpu_limit: limit=3.00s observed>=limit signal=SIGXCPU backend=rlimit
+[kali-selftest] task t-2025c1d1 done cap=skill:selftest-cpuhog@1.0.0 worker=w-727198d5 pid=7299 ms=2000.004529953003 limits={'mem_mb': 128, 'cpu_s': 3.0, 'wall_s': 40.0, 'backend': 'rlimit'} exit_reason=None error=None
+[kali-selftest] task t-006eeb1b done cap=skill:selftest-cpuhog@1.0.0 worker=w-3246d26d pid=7302 ms=2000.0038146972656 limits={'mem_mb': 128, 'cpu_s': 3.0, 'wall_s': 40.0, 'backend': 'rlimit'} exit_reason=None error=None
+[kali-selftest] invoke skill:ws@1.0.0 ok=True ms=27.8 error=None
+[kali-selftest] invoke skill:ws@1.0.0 ok=True ms=30.5 error=None

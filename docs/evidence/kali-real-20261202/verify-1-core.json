@@ -1,0 +1,499 @@
+{
+  "control_initial": {
+    "router": {
+      "node_id": "kali-router",
+      "url": "https://0.0.0.0:19100",
+      "peers": [],
+      "quorum": 1,
+      "uptime_s": 200.9,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    },
+    "nodes": [
+      {
+        "node_id": "kali-a",
+        "alive": true,
+        "caps": 14
+      },
+      {
+        "node_id": "kali-b",
+        "alive": true,
+        "caps": 14
+      },
+      {
+        "node_id": "kali-selftest",
+        "alive": true,
+        "caps": 17
+      }
+    ],
+    "metrics_channels": {
+      "http": 0,
+      "udp": 295,
+      "udp_port": 19110
+    },
+    "tasks": 0
+  },
+  "gateway_no_token": {
+    "status": 401,
+    "body": {
+      "error": "unauthorized",
+      "hint": "需要 token：Authorization: Bearer <state_dir>/ui/token"
+    }
+  },
+  "gateway_with_token": {
+    "status": 200,
+    "summary": {
+      "nodes": 3,
+      "alive": 3,
+      "agents": 45,
+      "tasks_running": 0,
+      "tasks_total": 0
+    },
+    "items": 3
+  },
+  "workspace_create": {
+    "status": 200,
+    "run_id": "sync-b4d9950b",
+    "roots": {
+      "kali-a": "/home/kali/cluster-test/workspaces-kali/a/kali-real",
+      "kali-b": "/home/kali/cluster-test/workspaces-kali/b/kali-real",
+      "kali-selftest": "/home/kali/cluster-test/workspaces-kali/kali-real"
+    }
+  },
+  "workspace_after": {
+    "status": 200,
+    "last_run": "sync-b4d9950b",
+    "last_status": "done"
+  },
+  "workspace_first_sync": {
+    "status": 200,
+    "run_status": "done",
+    "counts": {
+      "files": 3,
+      "in_sync": 0,
+      "copied": 6,
+      "conflicts": 0,
+      "failed": 0
+    },
+    "nodes": {
+      "kali-a": {
+        "status": "ready",
+        "written": 0
+      },
+      "kali-b": {
+        "status": "ready",
+        "written": 3
+      },
+      "kali-selftest": {
+        "status": "ready",
+        "written": 3
+      }
+    }
+  },
+  "conflict_pending": {
+    "status": 200,
+    "run": "partial",
+    "counts": {
+      "files": 4,
+      "in_sync": 3,
+      "copied": 0,
+      "conflicts": 1,
+      "failed": 0
+    },
+    "conflicts": [
+      {
+        "path": "conflict.txt",
+        "sha_by_node": {
+          "kali-a": "2b1c23321f90951ae19ee6eceaf0637d7ed9b040caa28084a7eab8edd8f8eebb",
+          "kali-b": "025d7492c5720f8a30c4ebd0424de0b79f503f48b04d7b9d27f4fef5da1c8900"
+        },
+        "mtime_by_node": {
+          "kali-a": 1796180543414528563,
+          "kali-b": 1796180543414566921
+        },
+        "winner": "kali-b",
+        "policy": "newest",
+        "resolved": false,
+        "resolution": "pending"
+      }
+    ]
+  },
+  "conflict_resolved": {
+    "status": 200,
+    "run": "done",
+    "counts": {
+      "files": 4,
+      "in_sync": 3,
+      "copied": 2,
+      "conflicts": 1,
+      "failed": 0
+    },
+    "conflict": {
+      "path": "conflict.txt",
+      "sha_by_node": {
+        "kali-a": "2b1c23321f90951ae19ee6eceaf0637d7ed9b040caa28084a7eab8edd8f8eebb",
+        "kali-b": "025d7492c5720f8a30c4ebd0424de0b79f503f48b04d7b9d27f4fef5da1c8900"
+      },
+      "mtime_by_node": {
+        "kali-a": 1796180543414528563,
+        "kali-b": 1796180543414566921
+      },
+      "winner": "kali-a",
+      "policy": "newest",
+      "resolved": true,
+      "resolution": "keep:kali-a",
+      "resolved_by": "manual",
+      "resolved_at": 1796180549.6182072
+    }
+  },
+  "conflict_contents": {
+    "kali-a": "from-kali-a",
+    "kali-b": "from-kali-a"
+  },
+  "task_uppercase": {
+    "returncode": 0,
+    "task": {
+      "id": "t-754cd735",
+      "status": "done",
+      "required_caps": {
+        "cap_ids": [
+          "skill:uppercase@1.0.0"
+        ]
+      },
+      "input": {
+        "text": "kali-real-e2e"
+      },
+      "timeout": 30,
+      "created": 1796180549.8146777,
+      "updated": 1796180551.6515594,
+      "node_id": "kali-a",
+      "worker_id": "w-fdd320f8",
+      "output": {
+        "upper": "KALI-REAL-E2E",
+        "length": 13
+      },
+      "error": null,
+      "reason": null,
+      "submitted_by": "orchestrator",
+      "parent": null,
+      "result_log": [
+        {
+          "ts": 1796180551.6515613,
+          "node_id": "kali-a",
+          "status": "done"
+        }
+      ],
+      "cap_id": "skill:uppercase@1.0.0",
+      "elapsed_ms": 19.25039291381836
+    },
+    "stdout_tail": "submitted t-754cd735 -> pending\n{\n  \"id\": \"t-754cd735\",\n  \"status\": \"done\",\n  \"required_caps\": {\n    \"cap_ids\": [\n      \"skill:uppercase@1.0.0\"\n    ]\n  },\n  \"input\": {\n    \"text\": \"kali-real-e2e\"\n  },\n  \"timeout\": 30,\n  \"created\": 1796180549.8146777,\n  \"updated\": 1796180551.6515594,\n  \"node_id\": \"kali-a\",\n  \"worker_id\": \"w-fdd320f8\",\n  \"output\": {\n    \"upper\": \"KALI-REAL-E2E\",\n    \"length\": 13\n  },\n  \"error\": null,\n  \"reason\": null,\n  \"submitted_by\": \"orchestrator\",\n  \"parent\": null,\n  \"result_log\": [\n    {\n      \"ts\": 1796180551.6515613,\n      \"node_id\": \"kali-a\",\n      \"status\": \"done\"\n    }\n  ],\n  \"cap_id\": \"skill:uppercase@1.0.0\",\n  \"elapsed_ms\": 19.25039291381836\n}\n",
+    "stderr_tail": ""
+  },
+  "mcp_resources_list": {
+    "http": 200,
+    "task_id": "t-82d731cf",
+    "status": "failed",
+    "output": null,
+    "error": "can't start new thread"
+  },
+  "mcp_resources_read": {
+    "http": 200,
+    "task_id": "t-e1f4d75b",
+    "status": "done",
+    "output": {
+      "contents": [
+        {
+          "uri": "test://hello",
+          "mimeType": "text/plain",
+          "text": "hello resource"
+        }
+      ]
+    },
+    "error": null
+  },
+  "mcp_prompts_list": {
+    "http": 200,
+    "task_id": "t-4100d8d3",
+    "status": "done",
+    "output": {
+      "prompts": [
+        {
+          "name": "greet",
+          "description": "greeting prompt",
+          "arguments": [
+            {
+              "name": "who",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    "error": null
+  },
+  "mcp_prompts_get": {
+    "http": 200,
+    "task_id": "t-62990e8e",
+    "status": "done",
+    "output": {
+      "description": "greeting prompt",
+      "messages": [
+        {
+          "role": "user",
+          "content": {
+            "type": "text",
+            "text": "Hello kali"
+          }
+        }
+      ]
+    },
+    "error": null
+  },
+  "mcp_sampling_mock": {
+    "http": 200,
+    "task_id": "t-6e99d2cf",
+    "status": "done",
+    "output": [
+      {
+        "type": "text",
+        "text": "sampled: cluster-mock-sampling: kali-sampling"
+      }
+    ],
+    "error": null
+  },
+  "mcp_unsupported_op": {
+    "http": 200,
+    "task_id": "t-1f92cd73",
+    "status": "failed",
+    "output": null,
+    "error": "resources op 只支持 list/read: write"
+  },
+  "concurrency": {
+    "running_count": 2,
+    "pids": [
+      2727,
+      2730
+    ],
+    "tasks": [
+      "t-c2c1aa8e",
+      "t-736883e0"
+    ],
+    "limits": [
+      {
+        "mem_mb": 128,
+        "cpu_s": 3.0,
+        "wall_s": 40.0,
+        "backend": "rlimit"
+      },
+      {
+        "mem_mb": 128,
+        "cpu_s": 3.0,
+        "wall_s": 40.0,
+        "backend": "rlimit"
+      }
+    ]
+  },
+  "concurrency_results": [
+    "failed",
+    "failed"
+  ],
+  "concurrency_pids_after": {
+    "2727": "gone",
+    "2730": "gone"
+  },
+  "mem_limit": {
+    "status": "failed",
+    "error": "MemoryError: ",
+    "pid": null,
+    "pid_after": "no-pid",
+    "elapsed_ms": 1890.5048370361328
+  },
+  "cpu_limit": {
+    "status": "failed",
+    "error": "worker_no_result: exit=-24 stderr=",
+    "pid": null,
+    "pid_after": "no-pid",
+    "elapsed_ms": 3206.8
+  },
+  "watchdog_stuck": {
+    "status": "failed",
+    "error": "watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=2820 pids=[2820]",
+    "elapsed_ms": 3607.4,
+    "wall_s": 4.1
+  },
+  "watchdog_dispatch_events": [
+    {
+      "task": "t-c2c1aa8e",
+      "event": "watchdog-killed",
+      "worker": "w-5ac15cc2",
+      "node": "kali-selftest",
+      "reason": "watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=2727 pids=[2727]",
+      "ts": 1796180559.3987598
+    },
+    {
+      "task": "t-736883e0",
+      "event": "watchdog-killed",
+      "worker": "w-d40950b2",
+      "node": "kali-selftest",
+      "reason": "watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=2730 pids=[2730]",
+      "ts": 1796180559.404436
+    },
+    {
+      "task": "t-564f78da",
+      "event": "watchdog-killed",
+      "worker": "w-eeabc1e3",
+      "node": "kali-selftest",
+      "reason": "watchdog_stuck: no_cpu_progress=3.0s limit=3.0s pid=2820 pids=[2820]",
+      "ts": 1796180569.4135127
+    }
+  ],
+  "watchdog_control_task": {
+    "id": "t-457d3f11",
+    "status": "done",
+    "required_caps": {
+      "cap_ids": [
+        "skill:selftest-cpuhog@1.0.0"
+      ]
+    },
+    "input": {
+      "s": 2
+    },
+    "timeout": 30,
+    "created": 1796180569.929778,
+    "updated": 1796180572.3624117,
+    "node_id": "kali-selftest",
+    "worker_id": "w-bd44654f",
+    "output": {
+      "busy_s": 2.0,
+      "iterations": 42023295
+    },
+    "error": null,
+    "reason": null,
+    "submitted_by": "orchestrator",
+    "parent": null,
+    "result_log": [
+      {
+        "ts": 1796180572.3624134,
+        "node_id": "kali-selftest",
+        "status": "done"
+      }
+    ],
+    "cap_id": "skill:selftest-cpuhog@1.0.0",
+    "elapsed_ms": 2000.004768371582
+  },
+  "worktree_before": {
+    "head": "29dd2fc422947d8e227938f9e2986157ad4a4fa8",
+    "branches": [
+      "feature-a",
+      "main"
+    ],
+    "status": ""
+  },
+  "worktree_task": {
+    "status": "done",
+    "output": {
+      "cwd": "/home/kali/cluster-test/cluster-app/.state/worktrees/t-12eed081",
+      "branch": "task/t-12eed081",
+      "artifact": "/home/kali/cluster-test/cluster-app/.state/artifacts/t-12eed081/task.txt"
+    },
+    "error": null
+  },
+  "worktree_after": {
+    "head": "29dd2fc422947d8e227938f9e2986157ad4a4fa8",
+    "branches": [
+      "feature-a",
+      "main",
+      "task/t-12eed081"
+    ],
+    "status": "",
+    "worktrees": [
+      "/home/kali/cluster-test/cluster-app/.state/testrepo-kali        29dd2fc [main]",
+      "/home/kali/cluster-test/cluster-app/.state/worktrees/t-12eed081 29dd2fc [task/t-12eed081]"
+    ]
+  },
+  "worktree_artifact": "task cwd=/home/kali/cluster-test/cluster-app/.state/worktrees/t-12eed081\nbranch=task/t-12eed081\n",
+  "worktree_dir_exists": true,
+  "worktree_collision": "TaskWorkspaceError: 分支已存在，拒绝覆盖: task/collision-test",
+  "offline_killed_pids": [
+    "2237"
+  ],
+  "offline_run": {
+    "status": 200,
+    "run": "sync-a709203c",
+    "run_status": "partial",
+    "error": null,
+    "nodes": {
+      "kali-a": {
+        "status": "ready",
+        "errors": []
+      },
+      "kali-b": {
+        "status": "unreachable",
+        "errors": [
+          "unreachable https://192.168.70.145:19102/invoke: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1033)"
+        ]
+      },
+      "kali-selftest": {
+        "status": "ready",
+        "errors": []
+      }
+    }
+  },
+  "offline_retry": {
+    "status": 400,
+    "run": null,
+    "parent_run": null,
+    "run_status": null,
+    "counts": null
+  },
+  "diag_dump": {
+    "entry_count": 34,
+    "sample_keys": [
+      "claims/t-05c00e1c",
+      "claims/t-12eed081",
+      "claims/t-1f92cd73",
+      "claims/t-4100d8d3",
+      "claims/t-457d3f11",
+      "claims/t-564f78da",
+      "claims/t-62990e8e",
+      "claims/t-6e99d2cf",
+      "claims/t-736883e0",
+      "claims/t-754cd735",
+      "claims/t-82d731cf",
+      "claims/t-ade21f56"
+    ]
+  },
+  "diag_channels": {
+    "http": 0,
+    "udp": 388,
+    "udp_port": 19110
+  },
+  "diag_selfcheck": {
+    "returncode": 0,
+    "tail": ", 'cpu_s': 30.0, 'wall_s': 25.0, 'backend': 'rlimit'} exit_reason=None error=None\n[control:selfcheck-router] {'task': 't-2329041d', 'event': 'dispatched', 'node': 'selfcheck-node', 'worker': 'w-7ec1bb66', 'cap': 'mcp:echo/add@1.0.0', 'router': 'selfcheck-router'}\n[selfcheck-node] task t-2329041d done cap=mcp:echo/add@1.0.0 worker=w-7ec1bb66 pid=3059 ms=0.19431114196777344 limits={'mem_mb': 512, 'cpu_s': 30.0, 'wall_s': 25.0, 'backend': 'rlimit'} exit_reason=None error=None\n[control:selfcheck-router] {'task': 't-2d016c3a', 'event': 'dispatched', 'node': 'selfcheck-node', 'worker': 'w-23762e36', 'cap': 'api:cluster-health@1.0.0', 'router': 'selfcheck-router'}\n[selfcheck-node] task t-2d016c3a done cap=api:cluster-health@1.0.0 worker=w-23762e36 pid=3073 ms=6.06846809387207 limits={'mem_mb': 512, 'cpu_s': 30.0, 'wall_s': 25.0, 'backend': 'rlimit'} exit_reason=None error=None\n  PASS  端到端：控制面 + Agent + skill/mcp/api 三种能力\n[cap-node] registered to http://127.0.0.1:40777 with 13 caps\n  PASS  L5 按实时容量决定是否开子智能体\n[control:cap-router] {'task': 't-6286a864', 'event': 'dispatch-failed', 'reason': 'unreachable http://127.0.0.1:40411/tasks: [Errno 111] Connection refused'}\n\n9/9 checks passed in 8.2s\n"
+  },
+  "diag_nodes": [
+    {
+      "node_id": "kali-a",
+      "alive": true,
+      "caps": 14,
+      "latency_ms": 0.2
+    },
+    {
+      "node_id": "kali-b",
+      "alive": true,
+      "caps": 14,
+      "latency_ms": 0.2
+    },
+    {
+      "node_id": "kali-selftest",
+      "alive": true,
+      "caps": 17,
+      "latency_ms": 0.2
+    }
+  ]
+}
