@@ -61,3 +61,10 @@
 据此修掉 3 个缺口：`wssync.retry` 对 partial+离线节点不再 400；Linux `SIGXCPU`/`MemoryError`
 翻译成带限制值的原因；`node-win.ps1`/`node-kali.sh` 增加可选 UDP 指标参数。
 已知问题：MCP 偶发 `can't start new thread`（1 次后 3/3 成功）、Kali TUN 重启后未恢复、40s pending。
+
+## 2026-12-02 阶段二（Kali 三副本）
+
+同一 Kali VM 内起三副本控制面（19300/19301/19302，quorum=2）+ 2 Agent + selftest + UI 19350 + UDP 19310：
+kill 一个副本后任务仍 done；两个并发任务各自 worktree/分支；dashboard 无证书被拒、带证书 200；
+`https://10.14.14.2:19300`（真实 mesh IP）可访问；`http=0`、`udp` 增长、延迟 0.2–0.3ms。
+证据 `docs/evidence/kali-real-20261202-phase2/`。另新增 `scripts/cluster-up.ps1` 一键恢复本机运行面。

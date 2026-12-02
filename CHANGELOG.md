@@ -14,10 +14,13 @@
   `worker_memory_limit: limit=128MB ... backend=rlimit`），不再只剩 `exit=-24` / `MemoryError`。
 - `scripts/node-win.ps1` 新增可选 `-MetricsUdpPort` / `-MetricsUdp`；
   `scripts/node-kali.sh` 新增可选 `CONTROL_METRICS_UDP_PORT` / `AGENT_METRICS_UDP`。
-  不传时行为与原来完全一致。
+  不传时行为与原来完全一致。另加 `-SingleReplica`（不配 peer，quorum=1）。
+- 新增 `scripts/cluster-up.ps1`：一键恢复本机 cluster 运行面（控制面 + Agent + UI 网关，
+  带 UDP 指标与端口自检），用于关机/重启后；不注册系统服务、不碰 DSH 客户端。
 
 验证：Kali 真实实例（控制面 19100 + 3 Agent + UI 19150 + UDP 19110）关键路径全跑通，
-证据 `docs/evidence/kali-real-20261202/`；仓库 46 tests OK、selfcheck 9/9。
+证据 `docs/evidence/kali-real-20261202/`；阶段二三副本/并发 worktree/dashboard mTLS/mesh IP
+证据 `docs/evidence/kali-real-20261202-phase2/`；仓库 46 tests OK、selfcheck 9/9。
 
 ## core — 2026-11-30
 
