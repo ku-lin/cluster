@@ -585,6 +585,7 @@ class ControlNode:
                 resp = None
                 tried: list[str] = []
                 last_exc: Exception | None = None
+                attempt_started = time.time()
                 for url in urls:
                     tried.append(url)
                     try:
@@ -600,7 +601,8 @@ class ControlNode:
                     self._node_cooldown[node_id] = time.time() + self._node_cooldown_s
                     queued_reason = f"dispatch failed: {last_exc}"
                     events.append({"task": task_id, "event": "dispatch-failed", "reason": str(last_exc),
-                                   "node": node_id, "tried": tried})
+                                   "node": node_id, "tried": tried,
+                                   "elapsed_ms": round((time.time() - attempt_started) * 1000, 1)})
                     continue
                 if not resp.get("accepted"):
                     self._release_claim(task_id)

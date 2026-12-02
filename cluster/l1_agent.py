@@ -70,6 +70,40 @@ class Worker:
         }
 
 
+def watchdog_decision(worker, cpu: float, hb_mtime: float, now: float,
+                      stuck_s: float, max_s: float, pids: list[int] | None = None) -> str | None:
+    """判断一个运行中的 worker 是否该被 watchdog 终止（纯逻辑，便于单测）。
+
+    进展 = CPU 时间前进 >= 0.02s **或** 心跳文件 mtime 前进。
+    只按 CPU 判会把「合法 sleep/等 I/O」误杀；只看心跳则真冻结检测不到。
+    """
+    pids = pids or []
+    if worker.last_cpu is None:
+        worker.last_cpu = cpu
+        worker.last_progress_at = now
+        worker.last_hb = max(worker.last_hb, hb_mtime)
+        return None
+    delta = cpu - worker.last_cpu
+    worker.last_cpu = cpu
+    hb_progress = hb_mtime > worker.last_hb
+    if hb_progress:
+        worker.last_hb = hb_mtime
+    if delta >= 0.02 or hb_progress:
+        worker.last_progress_at = now
+    stuck_for = now - worker.last_progress_at
+    if stuck_for >= stuck_s:
+        return (
+            f"watchdog_stuck: no_progress={stuck_for:.1f}s limit={stuck_s:.1f}s "
+            f"pid={worker.pid} pids={pids} heartbeat_age={(now - hb_mtime) if hb_mtime else 'none'}"
+        )
+    if max_s and (now - worker.started_at) >= max_s:
+        return (
+            f"watchdog_runaway: wall={now - worker.started_at:.1f}s "
+            f"limit={max_s:.1f}s pid={worker.pid}"
+        )
+    return None
+
+
 class Agent:
     def __init__(
         self,
@@ -289,38 +323,14 @@ class Agent:
                     continue
                 if cpu is None:
                     continue
-                if worker.last_cpu is None:
-                    worker.last_cpu = cpu
-                    worker.last_progress_at = now
-                    continue
-                delta = cpu - worker.last_cpu
-                worker.last_cpu = cpu
-                # 心跳：worker 每 0.5s 刷一个文件；有刷新说明进程还活着，
-                # 只是这一段时间没算 CPU（合法 sleep），不该按「卡死」杀掉。
                 hb_mtime = 0.0
                 if worker.heartbeat_path:
                     try:
                         hb_mtime = os.stat(worker.heartbeat_path).st_mtime
                     except OSError:
                         hb_mtime = 0.0
-                hb_progress = hb_mtime > worker.last_hb
-                if hb_mtime > worker.last_hb:
-                    worker.last_hb = hb_mtime
-                if delta >= 0.02 or hb_progress:
-                    worker.last_progress_at = now
-                stuck_for = now - worker.last_progress_at
-                reason = None
-                if stuck_for >= self.watchdog_stuck_s:
-                    reason = (
-                        f"watchdog_stuck: no_progress={stuck_for:.1f}s "
-                        f"limit={self.watchdog_stuck_s:.1f}s pid={worker.pid} pids={pids} "
-                        f"heartbeat_age={(now - hb_mtime) if hb_mtime else 'none'}"
-                    )
-                elif self.watchdog_max_s and (now - worker.started_at) >= self.watchdog_max_s:
-                    reason = (
-                        f"watchdog_runaway: wall={now - worker.started_at:.1f}s "
-                        f"limit={self.watchdog_max_s:.1f}s pid={worker.pid}"
-                    )
+                reason = watchdog_decision(worker, cpu, hb_mtime, now,
+                                           self.watchdog_stuck_s, self.watchdog_max_s, pids)
                 if reason:
                     worker.exit_reason = reason
                     worker.error = reason
