@@ -3,6 +3,22 @@
 本仓库的版本号按 [SemVer](https://semver.org/lang/zh-CN/) 解释：`vX.Y.Z` 是**仓库**的发布版本；
 `dsh-plugin/package.json` 的版本是**插件包自身**的版本，二者独立维护（首次发布时一一对应）。
 
+## core — 2026-12-02
+
+**Kali 真实实例验证暴露并修复 3 个缺口（Linux 限额语义、partial 重试、启动脚本指标开关）。**
+
+- `wssync.retry`：任一节点非 `ready`（离线/不可达）时，即使本轮是 `partial` 也带新清单重跑
+  （此前只有 `failed` 才允许，3 节点场景重试会返回 400）；指定 `node_id` 同样覆盖。
+- `l1_agent`：Linux 下 `RLIMIT_CPU`/`RLIMIT_AS` 由内核直接生效，现在把 `SIGXCPU` / `MemoryError`
+  翻译成带具体限制值的原因（`worker_cpu_limit: limit=3.00s ... signal=SIGXCPU backend=rlimit`、
+  `worker_memory_limit: limit=128MB ... backend=rlimit`），不再只剩 `exit=-24` / `MemoryError`。
+- `scripts/node-win.ps1` 新增可选 `-MetricsUdpPort` / `-MetricsUdp`；
+  `scripts/node-kali.sh` 新增可选 `CONTROL_METRICS_UDP_PORT` / `AGENT_METRICS_UDP`。
+  不传时行为与原来完全一致。
+
+验证：Kali 真实实例（控制面 19100 + 3 Agent + UI 19150 + UDP 19110）关键路径全跑通，
+证据 `docs/evidence/kali-real-20261202/`；仓库 46 tests OK、selfcheck 9/9。
+
 ## core — 2026-11-30
 
 **worker 进程级隔离（CLUSTER-7）+ 任务级 Git worktree（CLUSTER-8）。**

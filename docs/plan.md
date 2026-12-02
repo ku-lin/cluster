@@ -52,4 +52,12 @@
 | 17 | 面板鉴权 | ✅ 已验证：网关无 token 401、控制面面板无客户端证书 TLS 拒绝 |
 | 18 | 指标通道分离 | ✅ UDP 独立通道：http=0/udp=110、通道延迟 0.6ms；Agent `--metrics-udp` 后不再 POST /control/metrics |
 
-证据与截图：`docs/evidence/cluster-*`（2026-11-30 批次）。
+证据与截图：`docs/evidence/cluster-*`（2026-11-30 批次）、`docs/evidence/kali-real-20261202/`（Kali 真实实例）。
+
+## 2026-12-02 Kali 真实实例复核
+
+在 Kali VM 内起真实实例（控制面 19100、3 个 Agent、UI 19150、UDP 19110，独立状态目录），
+节点/鉴权/任务/工作区同步/冲突/离线恢复/并发/限额/watchdog/worktree/MCP/diag 全跑通。
+据此修掉 3 个缺口：`wssync.retry` 对 partial+离线节点不再 400；Linux `SIGXCPU`/`MemoryError`
+翻译成带限制值的原因；`node-win.ps1`/`node-kali.sh` 增加可选 UDP 指标参数。
+已知问题：MCP 偶发 `can't start new thread`（1 次后 3/3 成功）、Kali TUN 重启后未恢复、40s pending。

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -554,6 +555,21 @@ class Agent:
                     "limits": result.get("limits", worker.limits),
                 }
             )
+        # Linux 的 rlimit 由内核直接执行，不经过 WorkerSandbox.check()：
+        # 把内核行为翻译成能指到具体限制值的原因，避免只剩 "exit=-24" / "MemoryError"。
+        rc = proc.returncode if proc is not None else None
+        sigxcpu = getattr(signal, "SIGXCPU", None)  # Windows 没有 SIGXCPU
+        if not worker.exit_reason and sigxcpu is not None and rc == -sigxcpu:
+            worker.exit_reason = (
+                f"worker_cpu_limit: limit={self.worker_cpu_s:.2f}s observed>=limit signal=SIGXCPU backend=rlimit"
+            )
+            payload["error"] = worker.exit_reason
+        elif not worker.exit_reason and "MemoryError" in str(payload.get("error") or ""):
+            worker.exit_reason = (
+                f"worker_memory_limit: limit={self.worker_mem_mb}MB signal=MemoryError backend=rlimit"
+            )
+            payload["error"] = worker.exit_reason
+        payload["exit_reason"] = worker.exit_reason
         worker.status = "done" if payload["status"] == "done" else "failed"
         worker.ended_at = time.time()
         worker.error = payload.get("error")

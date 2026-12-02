@@ -491,6 +491,19 @@ class SyncEngine:
         return run
 
     # ------------------------------------------------------------ 重试
+    @staticmethod
+    def _has_bad_node(run: dict, node_id: str | None = None) -> bool:
+        """本轮是否有节点没参与成功（离线/不可达/清单失败）。
+
+        node_id 给了就只看该节点；否则任一个非 ready 的节点都算。
+        """
+        for nid, row in (run.get("nodes") or {}).items():
+            if node_id and nid != node_id:
+                continue
+            if row.get("status") != "ready":
+                return True
+        return False
+
     def retry(self, run_id: str, node_id: str | None = None) -> dict:
         run = self.runs.get(run_id)
         if not run:
@@ -500,12 +513,13 @@ class SyncEngine:
         failing = [item for item in run["items"] if item.get("error") or item["status"] == "missing_on_some"]
         if node_id:
             failing = [item for item in failing if node_id in (item.get("to") or []) or item.get("from") == node_id]
-            if not failing and run["status"] != "failed":
+            if not failing and run["status"] != "failed" and not self._has_bad_node(run, node_id):
                 raise WorkspaceError(f"{node_id} 没有可重试的失败项")
         if not failing:
-            # 节点级失败（例如离线导致"可用节点不足"）没有逐文件失败项。
-            # 这时重试的正确动作是带着新清单重跑一轮，而不是拒绝——否则节点恢复后无法从面板重试。
-            if run["status"] == "failed":
+            # 节点级失败（离线/不可达）没有逐文件失败项：带新清单重跑一轮，
+            # 否则节点恢复后无法从面板重试。注意 partial 也可能含离线节点
+            # （≥2 个可用节点时 run 是 partial，不是 failed），这里都要覆盖。
+            if run["status"] == "failed" or self._has_bad_node(run, node_id):
                 fresh = self.start_sync(run["workspace"], policy=run.get("policy"), parent_run=run_id)
                 run["retried_by"] = fresh["id"]
                 with self._lock:

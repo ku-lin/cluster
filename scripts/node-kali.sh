@@ -12,6 +12,10 @@ CONTROL_PORT="${CONTROL_PORT:-18101}"
 AGENT_PORT="${AGENT_PORT:-17100}"
 MESH_IP="${MESH_IP:-10.14.14.2}"
 PEER_CONTROL="${PEER_CONTROL:-https://192.168.70.1:18100}"
+# 独立指标通道（可选）：CONTROL_METRICS_UDP_PORT 给控制面开 UDP 入口，
+# AGENT_METRICS_UDP 让 Agent 只发 UDP 指标（不再走 /control/metrics）。
+CONTROL_METRICS_UDP_PORT="${CONTROL_METRICS_UDP_PORT:-}"
+AGENT_METRICS_UDP="${AGENT_METRICS_UDP:-}"
 mkdir -p .state/logs
 
 stop_port() {
@@ -27,17 +31,23 @@ stop_port() {
 stop_port "$CONTROL_PORT"
 stop_port "$AGENT_PORT"
 
-echo "[node-kali] 控制面副本 -> https://0.0.0.0:$CONTROL_PORT (peer $PEER_CONTROL)"
+METRICS_ARGS=()
+if [ -n "$CONTROL_METRICS_UDP_PORT" ]; then METRICS_ARGS+=(--metrics-udp-port "$CONTROL_METRICS_UDP_PORT"); fi
+echo "[node-kali] 控制面副本 -> https://0.0.0.0:$CONTROL_PORT (peer $PEER_CONTROL, udp ${CONTROL_METRICS_UDP_PORT:-off})"
 setsid nohup python3 -u -m cluster control --node-id kali-router --port "$CONTROL_PORT" \
   --peers "$PEER_CONTROL" --tls-dir "$TLS_DIR" --cert-name "$CERT" \
+  "${METRICS_ARGS[@]}" \
   >>.state/logs/control-kali.log 2>&1 </dev/null &
 sleep 2
 
-echo "[node-kali] Node Agent -> https://0.0.0.0:$AGENT_PORT (mesh $MESH_IP)"
+AGENT_METRICS_ARGS=()
+if [ -n "$AGENT_METRICS_UDP" ]; then AGENT_METRICS_ARGS+=(--metrics-udp "$AGENT_METRICS_UDP"); fi
+echo "[node-kali] Node Agent -> https://0.0.0.0:$AGENT_PORT (mesh $MESH_IP, metrics ${AGENT_METRICS_UDP:-http})"
 setsid nohup python3 -u -m cluster agent --node-id kali-node --port "$AGENT_PORT" \
   --control "https://${MESH_IP}:${CONTROL_PORT}" --control "$PEER_CONTROL" \
   --tls-dir "$TLS_DIR" --cert-name "$CERT" --mesh-ip "$MESH_IP" \
   --advertise "https://192.168.70.145:${AGENT_PORT}" \
+  "${AGENT_METRICS_ARGS[@]}" \
   --plugins examples/plugins --plugins examples/plugins-extra/kali \
   >>.state/logs/agent-kali.log 2>&1 </dev/null &
 sleep 3
