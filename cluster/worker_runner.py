@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import threading
+import time
 import traceback
 from pathlib import Path
 
@@ -49,10 +50,37 @@ def _shrink_thread_stack() -> int:
         return 0
 
 
+def _start_heartbeat(path: Path):
+    """每 0.5s 刷新一次心跳文件；父进程 watchdog 用它的 mtime 区分
+    「任务在合法地 sleep」和「进程真的卡死/被挂起」。"""
+    stop = threading.Event()
+
+    def loop() -> None:
+        while not stop.wait(0.5):
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(str(time.time()), encoding="ascii")
+                tmp.replace(path)
+            except OSError:
+                pass
+
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(str(time.time()), encoding="ascii")
+    except OSError:
+        pass
+    thread = threading.Thread(target=loop, daemon=True)
+    thread.start()
+    return stop
+
+
 def main() -> int:
     stack = _shrink_thread_stack()
     request = json.loads(sys.stdin.read() or "{}")
     result_path = Path(request.get("result_path") or "")
+    heartbeat_path = Path(request.get("heartbeat_path") or (str(result_path) + ".hb"))
+    hb_stop = _start_heartbeat(heartbeat_path)
     cwd = request.get("cwd")
     if cwd and Path(cwd).exists():
         os.chdir(cwd)
@@ -109,6 +137,11 @@ def main() -> int:
         tmp = result_path.with_suffix(result_path.suffix + ".tmp")
         tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         tmp.replace(result_path)
+    hb_stop.set()
+    try:
+        heartbeat_path.unlink(missing_ok=True)
+    except OSError:
+        pass
     return 0 if payload.get("ok") else 1
 
 

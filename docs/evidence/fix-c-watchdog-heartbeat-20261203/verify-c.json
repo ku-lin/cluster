@@ -1,0 +1,65 @@
+{
+  "long_sleep": {
+    "status": "done",
+    "error": null,
+    "wall_s": 8.9,
+    "elapsed_ms": 8000.1208782196045
+  },
+  "stuck_events_after_sleep": [
+    {
+      "task": "t-89e8171e",
+      "event": "watchdog-killed",
+      "worker": "w-0b78ebd2",
+      "node": "k2-tiny",
+      "reason": "watchdog_stuck: no_progress=3.0s limit=3.0s pid=90581 pids=[90581] heartbeat_age=none",
+      "ts": 1796229307.5564122
+    },
+    {
+      "task": "t-1a492ca3",
+      "event": "watchdog-killed",
+      "worker": "w-78a091c5",
+      "node": "k2-tiny",
+      "reason": "watchdog_stuck: no_progress=3.0s limit=3.0s pid=90620 pids=[90620] heartbeat_age=none",
+      "ts": 1796229311.5627341
+    }
+  ],
+  "deadlock": {
+    "status": "failed",
+    "error": "watchdog_stuck: no_progress=3.0s limit=3.0s pid=91173 pids=[91173] heartbeat_age=4.909112930297852",
+    "wall_s": 5.3
+  },
+  "deadlock_events": [
+    {
+      "task": "t-89e8171e",
+      "event": "watchdog-killed",
+      "worker": "w-0b78ebd2",
+      "node": "k2-tiny",
+      "reason": "watchdog_stuck: no_progress=3.0s limit=3.0s pid=90581 pids=[90581] heartbeat_age=none",
+      "ts": 1796229307.5564122
+    },
+    {
+      "task": "t-1a492ca3",
+      "event": "watchdog-killed",
+      "worker": "w-78a091c5",
+      "node": "k2-tiny",
+      "reason": "watchdog_stuck: no_progress=3.0s limit=3.0s pid=90620 pids=[90620] heartbeat_age=none",
+      "ts": 1796229311.5627341
+    },
+    {
+      "task": "t-0f050a2f",
+      "event": "watchdog-killed",
+      "worker": "w-5f8bd222",
+      "node": "k2-tiny",
+      "reason": "watchdog_stuck: no_progress=3.0s limit=3.0s pid=91173 pids=[91173] heartbeat_age=4.909112930297852",
+      "ts": 1796229470.6794097
+    }
+  ],
+  "normal": {
+    "status": "done",
+    "output": {
+      "busy_s": 2.0,
+      "iterations": 36906683
+    },
+    "error": null
+  }
+}

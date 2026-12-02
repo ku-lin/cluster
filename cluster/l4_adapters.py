@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import signal
 import shlex
 import subprocess
 import sys
@@ -549,6 +550,10 @@ class SelfTestAdapter(Adapter):
             if self.name == "selftest-stuck":
                 time.sleep(float(args.get("s", 60)))
                 return {"ok": True, "output": {"slept_s": args.get("s", 60)}, "error": None, "elapsed_ms": (time.time() - started) * 1000}
+            if self.name == "selftest-deadlock":
+                # 真冻结：整个进程 SIGSTOP，心跳线程也停 —— 只有这种才该被 watchdog 杀。
+                os.kill(os.getpid(), signal.SIGSTOP)
+                return {"ok": False, "output": None, "error": "SIGSTOP 后不应到达这里", "elapsed_ms": (time.time() - started) * 1000}
             if self.name == "selftest-worktree":
                 cwd = os.getcwd()
                 branch = subprocess.run(
@@ -577,6 +582,7 @@ def selftest_adapters() -> list[Adapter]:
         SelfTestAdapter("selftest-memhog"),
         SelfTestAdapter("selftest-cpuhog"),
         SelfTestAdapter("selftest-stuck"),
+        SelfTestAdapter("selftest-deadlock"),
         SelfTestAdapter("selftest-worktree"),
     ]
 

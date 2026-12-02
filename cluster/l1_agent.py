@@ -50,6 +50,8 @@ class Worker:
         self.sandbox: WorkerSandbox | None = None
         self.last_cpu: float | None = None
         self.last_progress_at: float = self.started_at
+        self.heartbeat_path: str | None = None
+        self.last_hb: float = 0.0
 
     def to_dict(self) -> dict:
         return {
@@ -293,14 +295,26 @@ class Agent:
                     continue
                 delta = cpu - worker.last_cpu
                 worker.last_cpu = cpu
-                if delta >= 0.02:
+                # 心跳：worker 每 0.5s 刷一个文件；有刷新说明进程还活着，
+                # 只是这一段时间没算 CPU（合法 sleep），不该按「卡死」杀掉。
+                hb_mtime = 0.0
+                if worker.heartbeat_path:
+                    try:
+                        hb_mtime = os.stat(worker.heartbeat_path).st_mtime
+                    except OSError:
+                        hb_mtime = 0.0
+                hb_progress = hb_mtime > worker.last_hb
+                if hb_mtime > worker.last_hb:
+                    worker.last_hb = hb_mtime
+                if delta >= 0.02 or hb_progress:
                     worker.last_progress_at = now
                 stuck_for = now - worker.last_progress_at
                 reason = None
                 if stuck_for >= self.watchdog_stuck_s:
                     reason = (
-                        f"watchdog_stuck: no_cpu_progress={stuck_for:.1f}s "
-                        f"limit={self.watchdog_stuck_s:.1f}s pid={worker.pid} pids={pids}"
+                        f"watchdog_stuck: no_progress={stuck_for:.1f}s "
+                        f"limit={self.watchdog_stuck_s:.1f}s pid={worker.pid} pids={pids} "
+                        f"heartbeat_age={(now - hb_mtime) if hb_mtime else 'none'}"
                     )
                 elif self.watchdog_max_s and (now - worker.started_at) >= self.watchdog_max_s:
                     reason = (
@@ -453,6 +467,7 @@ class Agent:
             "args": input_data,
             "timeout": timeout,
             "result_path": str(result_path),
+            "heartbeat_path": str(result_path) + ".hb",
             "cwd": task_cwd,
             "workspace": workspace_meta,
         }
@@ -472,6 +487,7 @@ class Agent:
             "wall_s": round(timeout + 10, 1),
             "backend": "job-object" if os.name == "nt" else "rlimit",
         }
+        worker.heartbeat_path = str(result_path) + ".hb"
         proc: subprocess.Popen | None = None
         stdout = stderr = ""
         try:
@@ -533,6 +549,10 @@ class Agent:
                 if sandbox is not None:
                     sandbox.close()
                 worker.proc = None
+            try:
+                Path(str(result_path) + ".hb").unlink(missing_ok=True)
+            except OSError:
+                pass
 
         payload: dict = {
             "status": "failed",
