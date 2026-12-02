@@ -139,6 +139,7 @@ class TestDispatchRetryAndCooldown(unittest.TestCase):
         self.assertEqual(failed[0]["node"], "dead")
         self.assertTrue(failed[0]["tried"])
         self.assertIn("elapsed_ms", failed[0], "dispatch-failed 应带耗时")
+        self.assertIn("nodes_tried", failed[0], "dispatch-failed 应带已试节点数")
         dispatched = [e for e in events if e["event"] == "dispatched"][0]
         self.assertEqual(dispatched["node"], "good")
 

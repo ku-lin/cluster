@@ -602,6 +602,7 @@ class ControlNode:
                     queued_reason = f"dispatch failed: {last_exc}"
                     events.append({"task": task_id, "event": "dispatch-failed", "reason": str(last_exc),
                                    "node": node_id, "tried": tried,
+                                   "nodes_tried": len(attempted),
                                    "elapsed_ms": round((time.time() - attempt_started) * 1000, 1)})
                     continue
                 if not resp.get("accepted"):

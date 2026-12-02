@@ -43,7 +43,7 @@
   - `_claim` 失败先 `sync_from_peers()` 对齐版本再试一次；`_release_claim` 值已空则不重复写（避免版本发散）。
   - 路由轮询加 **20–180ms** 随机抖动，打散三副本同步节奏。
   - quorum 规则未动：仍是 2/3 票，单赢家测试仍通过。
-- **事件字段**：`dispatch-failed` 现在带 `node`、`tried`（试过的地址列表）、`elapsed_ms`。
+- **事件字段**：`dispatch-failed` 现在带 `node`（哪个节点）、`tried`（试过的地址列表）、`nodes_tried`（本轮试了几个节点）、`elapsed_ms`（这次尝试耗时）。
 - **怎么确认**：`/control/state → dispatch_log` 里看到一次 `dispatch-failed` 后紧跟 `dispatched` 到另一节点。
 
 ## 4. 指标通道（UDP）
