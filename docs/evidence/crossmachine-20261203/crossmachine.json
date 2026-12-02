@@ -1,0 +1,114 @@
+{
+  "nodes": [
+    {
+      "node_id": "kali-node",
+      "os": "linux",
+      "alive": true,
+      "caps": 14,
+      "url": "https://192.168.70.145:17200"
+    },
+    {
+      "node_id": "win-node",
+      "os": "windows",
+      "alive": true,
+      "caps": 14,
+      "url": "https://10.14.14.1:17100"
+    }
+  ],
+  "channels": {
+    "http": 0,
+    "udp": 434,
+    "udp_port": 18110
+  },
+  "kali_only": {
+    "id": "t-1a8a9761",
+    "status": "done",
+    "node": "kali-node",
+    "output": {
+      "host": "kali",
+      "os": "Linux",
+      "release": "7.2.15+kali-amd64",
+      "machine": "x86_64",
+      "python": "3.13.12",
+      "pid": 160118,
+      "ts": 1796233085.1623912
+    },
+    "error": null,
+    "elapsed_ms": 21.136045455932617
+  },
+  "win_only": {
+    "id": "t-8cafbd5d",
+    "status": "done",
+    "node": "win-node",
+    "output": {
+      "host": "DESKTOP-PD3AE9A",
+      "os": "Windows",
+      "release": "11",
+      "machine": "AMD64",
+      "python": "3.13.5",
+      "pid": 8248,
+      "ts": 1796233090.939757
+    },
+    "error": null,
+    "elapsed_ms": 146.92020416259766
+  },
+  "common": {
+    "id": "t-f0890415",
+    "status": "done",
+    "node": "kali-node",
+    "output": {
+      "upper": "CROSS MACHINE",
+      "length": 13
+    },
+    "error": null,
+    "elapsed_ms": 21.272659301757812
+  },
+  "kali_mcp": {
+    "id": "t-104853c4",
+    "status": "done",
+    "node": "kali-node",
+    "output": {
+      "resources": [
+        {
+          "uri": "test://hello",
+          "name": "hello",
+          "mimeType": "text/plain",
+          "description": "hello resource"
+        }
+      ]
+    },
+    "error": null,
+    "elapsed_ms": 16.87788963317871
+  },
+  "workspace_create": {
+    "run": "sync-72f270bd",
+    "roots": {
+      "win-node": "S:\\cluster\\.state\\workspaces\\xm-sync",
+      "kali-node": "/home/kali/cluster-test/workspaces/xm-sync"
+    }
+  },
+  "workspace_after": {
+    "last_run": "sync-72f270bd",
+    "last_status": "done"
+  },
+  "workspace_run": {
+    "status": "done",
+    "counts": {
+      "files": 3,
+      "in_sync": 0,
+      "copied": 3,
+      "conflicts": 0,
+      "failed": 0
+    },
+    "nodes": {
+      "kali-node": {
+        "status": "ready",
+        "written": 3
+      },
+      "win-node": {
+        "status": "ready",
+        "written": 0
+      }
+    }
+  }
+}

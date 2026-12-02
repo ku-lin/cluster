@@ -1,0 +1,15 @@
+﻿/home/kali/cluster-test/workspaces/xm-sync:
+total 12
+drwxrwxr-x 2 kali kali 4096 Dec  2 12:38 notes
+-rw-rw-r-- 1 kali kali  269 Dec  2 12:38 README.md
+-rw-rw-r-- 1 kali kali  118 Dec  2 12:38 tasks.json
+
+/home/kali/cluster-test/workspaces/xm-sync/notes:
+total 4
+-rw-rw-r-- 1 kali kali 33 Dec  2 12:38 hello.txt
+--- hello.txt ---
+hello from the cluster workspace
+--- README head ---
+# cluster 工作区 xm-sync
+
+由 DSH「Cluster」面板创建于 2026-12-03 01:38:12。
