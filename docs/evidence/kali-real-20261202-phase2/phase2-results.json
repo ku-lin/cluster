@@ -1,0 +1,232 @@
+{
+  "replicas": {
+    "19300": {
+      "node_id": "k2-a",
+      "url": "https://0.0.0.0:19300",
+      "peers": [
+        "https://127.0.0.1:19301",
+        "https://127.0.0.1:19302"
+      ],
+      "quorum": 2,
+      "uptime_s": 419.6,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    },
+    "19301": {
+      "node_id": "k2-b",
+      "url": "https://0.0.0.0:19301",
+      "peers": [
+        "https://127.0.0.1:19300",
+        "https://127.0.0.1:19302"
+      ],
+      "quorum": 2,
+      "uptime_s": 419.6,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    },
+    "19302": {
+      "node_id": "k2-c",
+      "url": "https://0.0.0.0:19302",
+      "peers": [
+        "https://127.0.0.1:19300",
+        "https://127.0.0.1:19301"
+      ],
+      "quorum": 2,
+      "uptime_s": 419.6,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    }
+  },
+  "task_before_kill": {
+    "id": "t-905f211c",
+    "status": "done",
+    "required_caps": {
+      "cap_ids": [
+        "skill:uppercase@1.0.0"
+      ]
+    },
+    "input": {
+      "text": "k2-before"
+    },
+    "timeout": 30,
+    "created": 1796213341.1222267,
+    "updated": 1796213341.6464868,
+    "node_id": "k2-node-19311",
+    "worker_id": "w-34326193",
+    "output": {
+      "upper": "K2-BEFORE",
+      "length": 9
+    },
+    "error": null,
+    "reason": null,
+    "submitted_by": "orchestrator",
+    "parent": null,
+    "result_log": [
+      {
+        "ts": 1796213341.6464891,
+        "node_id": "k2-node-19311",
+        "status": "done"
+      }
+    ],
+    "cap_id": "skill:uppercase@1.0.0",
+    "elapsed_ms": 30.558109283447266
+  },
+  "killed_replica_pid": "11101",
+  "replicas_after_kill": {
+    "19300": {
+      "node_id": "k2-a",
+      "url": "https://0.0.0.0:19300",
+      "peers": [
+        "https://127.0.0.1:19301",
+        "https://127.0.0.1:19302"
+      ],
+      "quorum": 2,
+      "uptime_s": 422.4,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    },
+    "19301": {
+      "node_id": "k2-b",
+      "url": "https://0.0.0.0:19301",
+      "peers": [
+        "https://127.0.0.1:19300",
+        "https://127.0.0.1:19302"
+      ],
+      "quorum": 2,
+      "uptime_s": 422.4,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    }
+  },
+  "task_after_kill": {
+    "id": "t-4a4f0d0d",
+    "status": "done",
+    "required_caps": {
+      "cap_ids": [
+        "skill:uppercase@1.0.0"
+      ]
+    },
+    "input": {
+      "text": "k2-after-kill"
+    },
+    "timeout": 30,
+    "created": 1796213343.9147968,
+    "updated": 1796213344.3286767,
+    "node_id": "k2-selftest",
+    "worker_id": "w-79cf7135",
+    "output": {
+      "upper": "K2-AFTER-KILL",
+      "length": 13
+    },
+    "error": null,
+    "reason": null,
+    "submitted_by": "orchestrator",
+    "parent": null,
+    "result_log": [
+      {
+        "ts": 1796213344.328679,
+        "node_id": "k2-selftest",
+        "status": "done"
+      }
+    ],
+    "cap_id": "skill:uppercase@1.0.0",
+    "elapsed_ms": 25.488615036010742
+  },
+  "worktree_before": {
+    "head": "025abd58ced0c7c50db8522feb8bd77dbba291f7",
+    "branches": [
+      "feature-a",
+      "main"
+    ],
+    "status": ""
+  },
+  "worktree_worktrees_during": [
+    "/home/kali/cluster-test/cluster-app/.state/testrepo-k2          025abd5 [main]",
+    "/home/kali/cluster-test/cluster-app/.state/worktrees/t-18e591c9 025abd5 [task/t-18e591c9]",
+    "/home/kali/cluster-test/cluster-app/.state/worktrees/t-f54a512f 025abd5 [task/t-f54a512f]"
+  ],
+  "worktree_tasks": [
+    {
+      "id": "t-f54a512f",
+      "status": "done",
+      "output": {
+        "cwd": "/home/kali/cluster-test/cluster-app/.state/worktrees/t-f54a512f",
+        "branch": "task/t-f54a512f",
+        "artifact": "/home/kali/cluster-test/cluster-app/.state/artifacts/t-f54a512f/task.txt"
+      },
+      "error": null
+    },
+    {
+      "id": "t-18e591c9",
+      "status": "done",
+      "output": {
+        "cwd": "/home/kali/cluster-test/cluster-app/.state/worktrees/t-18e591c9",
+        "branch": "task/t-18e591c9",
+        "artifact": "/home/kali/cluster-test/cluster-app/.state/artifacts/t-18e591c9/task.txt"
+      },
+      "error": null
+    }
+  ],
+  "worktree_after": {
+    "head": "025abd58ced0c7c50db8522feb8bd77dbba291f7",
+    "branches": [
+      "feature-a",
+      "main",
+      "task/t-18e591c9",
+      "task/t-f54a512f"
+    ],
+    "status": "",
+    "worktrees": [
+      "/home/kali/cluster-test/cluster-app/.state/testrepo-k2          025abd5 [main]",
+      "/home/kali/cluster-test/cluster-app/.state/worktrees/t-18e591c9 025abd5 [task/t-18e591c9]",
+      "/home/kali/cluster-test/cluster-app/.state/worktrees/t-f54a512f 025abd5 [task/t-f54a512f]"
+    ]
+  },
+  "dashboard_no_cert": {
+    "error": "SSLError: [SSL: TLSV13_ALERT_CERTIFICATE_REQUIRED] tlsv13 alert certificate required (_ssl.c:2659)"
+  },
+  "dashboard_with_cert": {
+    "status": 200,
+    "head": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<title>cluster · 集群面板</title>\n<style>\n  :root { color-"
+  },
+  "mesh_ip_control": {
+    "ok": true,
+    "router": "k2-a",
+    "quorum": 2
+  },
+  "channels_t0": {
+    "http": 0,
+    "udp": 600,
+    "udp_port": 19310
+  },
+  "channels_t5": {
+    "http": 0,
+    "udp": 609,
+    "udp_port": 19310
+  },
+  "nodes_latency": {
+    "k2-node-19311": 0.2,
+    "k2-node-19312": 0.3,
+    "k2-selftest": 0.2
+  }
+}

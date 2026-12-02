@@ -1,0 +1,11 @@
+﻿Linux kali 7.2.15+kali-amd64 #1 SMP PREEMPT_DYNAMIC Kali 7.2.15-1kali1 (2026-11-03) x86_64 GNU/Linux
+Python 3.13.12
+    inet 10.14.14.2/24 brd 10.14.14.255 scope global tun0
+--- listeners ---
+LISTEN 0      5            0.0.0.0:19312      0.0.0.0:*    users:(("python3",pid=11286,fd=3))      
+LISTEN 0      5            0.0.0.0:19313      0.0.0.0:*    users:(("python3",pid=15250,fd=3))      
+LISTEN 0      5            0.0.0.0:19311      0.0.0.0:*    users:(("python3",pid=11284,fd=3))      
+LISTEN 0      5            0.0.0.0:19300      0.0.0.0:*    users:(("python3",pid=11097,fd=3))      
+LISTEN 0      5            0.0.0.0:19301      0.0.0.0:*    users:(("python3",pid=11099,fd=3))      
+LISTEN 0      5          127.0.0.1:19350      0.0.0.0:*    users:(("python3",pid=11288,fd=3))      
+UNCONN 0      0            0.0.0.0:19310      0.0.0.0:*    users:(("python3",pid=11097,fd=4))

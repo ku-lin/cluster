@@ -1,0 +1,8 @@
+﻿
+[control:k2-a] {'task': 't-4a4f0d0d', 'event': 'dispatched', 'node': 'k2-selftest', 'worker': 'w-79cf7135', 'cap': 'skill:uppercase@1.0.0', 'router': 'k2-a'}
+[control:k2-a] {'task': 't-f54a512f', 'event': 'dispatched', 'node': 'k2-selftest', 'worker': 'w-028bbeeb', 'cap': 'skill:selftest-worktree@1.0.0', 'router': 'k2-a'}
+[control:k2-a] {'task': 't-18e591c9', 'event': 'dispatched', 'node': 'k2-selftest', 'worker': 'w-ca1b9868', 'cap': 'skill:selftest-worktree@1.0.0', 'router': 'k2-a'}
+---
+[k2-node-19311] registered to https://127.0.0.1:19302 with 13 caps
+[agent:k2-node-19311] listening on https://0.0.0.0:19311 (advertise https://10.14.14.2:19311) caps=13 plugins=5 errors=0
+[k2-node-19311] task t-905f211c done cap=skill:uppercase@1.0.0 worker=w-34326193 pid=19822 ms=30.558109283447266 limits={'mem_mb': 512, 'cpu_s': 30.0, 'wall_s': 40.0, 'backend': 'rlimit'} exit_reason=None error=None
