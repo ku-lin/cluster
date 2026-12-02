@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import random
 import socket
 import threading
 import time
@@ -235,6 +236,12 @@ class ControlNode:
         self.metrics_udp_count = 0
         self._udp_sock: socket.socket | None = None
         self._url_cache: dict[str, tuple[str, float]] = {}
+        # 分派失败的地址/节点做短期冷却：避免对一个已死节点反复重试
+        # （每次 5s 队列节流 + 探测超时，会把一次分派拖到几十秒）。
+        self._bad_urls: dict[tuple[str, str], float] = {}
+        self._node_cooldown: dict[str, float] = {}
+        self._bad_url_ttl = 20.0
+        self._node_cooldown_s = 10.0
         self.started_at = time.time()
 
     # ---------------------------------------------------------- 生命周期
@@ -421,8 +428,16 @@ class ControlNode:
         return {"ok": False, "error": "cas contention"}
 
     def _claim(self, task_id: str) -> bool:
-        base = self.ledger.version(f"claims/{task_id}")
-        return self.ledger.cas(f"claims/{task_id}", base, {"router": self.node_id, "ts": time.time(), "expiry": time.time() + CLAIM_TTL})
+        key = f"claims/{task_id}"
+        base = self.ledger.version(key)
+        value = {"router": self.node_id, "ts": time.time(), "expiry": time.time() + CLAIM_TTL}
+        if self.ledger.cas(key, base, value):
+            return True
+        # 版本可能在副本间短暂发散（release 写 None 会 +1 版本），
+        # 先对齐一次 anti-entropy 再用新版本重试；否则会一直投不出 2 票。
+        self.ledger.sync_from_peers()
+        base = self.ledger.version(key)
+        return self.ledger.cas(key, base, value)
 
     def _cas_local(self, key: str, expected: int, value: Any) -> bool:
         """非关键状态（任务结果/状态迁移）只做本地 CAS，再靠 anti-entropy 收敛。
@@ -442,19 +457,27 @@ class ControlNode:
         return value.get("router")
 
     def _release_claim(self, task_id: str) -> None:
-        base = self.ledger.version(f"claims/{task_id}")
-        self._cas_local(f"claims/{task_id}", base, None)
+        key = f"claims/{task_id}"
+        entry = self.ledger.get(key)
+        # 已经是空值就不要重复写：每写一次版本 +1，会把副本版本拉发散。
+        if entry is None or entry.value is None:
+            return
+        base = self.ledger.version(key)
+        self._cas_local(key, base, None)
 
     # ---------------------------------------------------------- 分派
-    def pick_node(self, task: dict) -> tuple[dict | None, str]:
+    def pick_node(self, task: dict, exclude: set[str] | None = None) -> tuple[dict | None, str]:
         caps = self.registry_caps()
         candidates = [c for c in caps if c.matches(task.get("required_caps"))]
         nodes_with_cap = {c.node_id for c in candidates}
+        exclude = exclude or set()
         scored: list[tuple[float, dict]] = []
         reasons: list[str] = []
         for node in self.nodes():
             node_id = node.get("node_id")
             if node_id not in nodes_with_cap:
+                continue
+            if str(node_id) in exclude:
                 continue
             metrics = self.metrics_of(node_id)
             ok, reason = admission_ok(metrics, self.policy)
@@ -464,8 +487,12 @@ class ControlNode:
             scored.append((load_score(metrics, self.policy), node))
         if not scored:
             return None, "; ".join(reasons) or "no node has the capability"
-        scored.sort(key=lambda item: item[0])
-        return scored[0][1], "ok"
+        # 冷却中的节点（刚分派失败）优先跳过；全都冷却时才回退到它们。
+        now = time.time()
+        healthy = [item for item in scored if self._node_cooldown.get(str(item[1].get("node_id")), 0) <= now]
+        pool = healthy or scored
+        pool.sort(key=lambda item: item[0])
+        return pool[0][1], "ok"
 
     def _node_urls(self, node: dict) -> list[str]:
         urls: list[str] = []
@@ -477,6 +504,23 @@ class ControlNode:
                 urls.append(url)
         return urls
 
+    def _candidate_urls(self, node: dict) -> list[str]:
+        """按可达性排序的候选地址：缓存命中的优先，最近失败过的排在最后（TTL 内直接跳过）。"""
+        node_id = str(node.get("node_id"))
+        now = time.time()
+        urls = self._node_urls(node)
+        cached = self._url_cache.get(node_id)
+        if cached and now - cached[1] < 60 and cached[0] in urls:
+            urls = [cached[0]] + [u for u in urls if u != cached[0]]
+        good, bad = [], []
+        for url in urls:
+            last_bad = self._bad_urls.get((node_id, url))
+            if last_bad and now - last_bad < self._bad_url_ttl:
+                bad.append(url)
+            else:
+                good.append(url)
+        return good + bad
+
     def _resolve_node_url(self, node: dict) -> str | None:
         """节点的可达地址可能不止一个（mesh IP / underlay IP / 本地转发）。
 
@@ -484,7 +528,7 @@ class ControlNode:
         所以这里按顺序探测一次并缓存，避免每次分派都等超时。
         """
         node_id = str(node.get("node_id"))
-        urls = self._node_urls(node)
+        urls = self._candidate_urls(node)
         if not urls:
             return None
         cached = self._url_cache.get(node_id)
@@ -497,6 +541,7 @@ class ControlNode:
                 self._url_cache[node_id] = (url, now)
                 return url
             except httpjson.HttpError:
+                self._bad_urls[(node_id, url)] = time.time()
                 continue
         return urls[0]
 
@@ -515,55 +560,81 @@ class ControlNode:
                 continue
             if not self._claim(task_id):
                 continue
-            node, reason = self.pick_node(record)
-            if node is None:
-                self._release_claim(task_id)
-                self._patch_task(task_id, {"status": "queued", "reason": reason, "updated": time.time()})
-                events.append({"task": task_id, "event": "queued", "reason": reason})
-                continue
             payload = {
                 "id": task_id,
                 "required_caps": record.get("required_caps"),
                 "input": record.get("input"),
                 "timeout": record.get("timeout", 30),
             }
-            url = self._resolve_node_url(node)
-            if not url:
+            # 同一轮里逐个换节点重试：一个已死节点不该把任务拖到下一轮 5s 节流之后。
+            attempted: set[str] = set()
+            dispatched = False
+            queued_reason = ""
+            while True:
+                node, reason = self.pick_node(record, exclude=attempted)
+                if node is None:
+                    queued_reason = reason
+                    break
+                node_id = str(node.get("node_id"))
+                urls = self._candidate_urls(node)
+                if not urls:
+                    attempted.add(node_id)
+                    self._node_cooldown[node_id] = time.time() + self._node_cooldown_s
+                    queued_reason = "node has no reachable url"
+                    continue
+                resp = None
+                tried: list[str] = []
+                last_exc: Exception | None = None
+                for url in urls:
+                    tried.append(url)
+                    try:
+                        resp = httpjson.request_json(f"{url}/tasks", payload, timeout=5, token=self.token, tls=self.tls)
+                        self._url_cache[node_id] = (url, time.time())
+                        break
+                    except httpjson.HttpError as exc:
+                        last_exc = exc
+                        self._bad_urls[(node_id, url)] = time.time()
+                        continue
+                if resp is None:
+                    attempted.add(node_id)
+                    self._node_cooldown[node_id] = time.time() + self._node_cooldown_s
+                    queued_reason = f"dispatch failed: {last_exc}"
+                    events.append({"task": task_id, "event": "dispatch-failed", "reason": str(last_exc),
+                                   "node": node_id, "tried": tried})
+                    continue
+                if not resp.get("accepted"):
+                    self._release_claim(task_id)
+                    self._patch_task(task_id, {"status": "queued", "reason": resp.get("reason"), "updated": time.time()})
+                    events.append({"task": task_id, "event": "rejected", "reason": resp.get("reason")})
+                    break
+                self._patch_task(
+                    task_id,
+                    {
+                        "status": "running",
+                        "node_id": resp.get("node_id") or node_id,
+                        "worker_id": resp.get("worker_id"),
+                        "cap_id": resp.get("cap_id"),
+                        "updated": time.time(),
+                    },
+                )
+                events.append(
+                    {
+                        "task": task_id,
+                        "event": "dispatched",
+                        "node": resp.get("node_id"),
+                        "worker": resp.get("worker_id"),
+                        "cap": resp.get("cap_id"),
+                        "router": self.node_id,
+                    }
+                )
+                dispatched = True
+                break
+            if not dispatched:
                 self._release_claim(task_id)
-                self._patch_task(task_id, {"status": "queued", "reason": "node has no reachable url", "updated": time.time()})
-                continue
-            try:
-                resp = httpjson.request_json(f"{url}/tasks", payload, timeout=5, token=self.token, tls=self.tls)
-            except httpjson.HttpError as exc:
-                self._release_claim(task_id)
-                self._patch_task(task_id, {"status": "queued", "reason": f"dispatch failed: {exc}", "updated": time.time()})
-                events.append({"task": task_id, "event": "dispatch-failed", "reason": str(exc)})
-                continue
-            if not resp.get("accepted"):
-                self._release_claim(task_id)
-                self._patch_task(task_id, {"status": "queued", "reason": resp.get("reason"), "updated": time.time()})
-                events.append({"task": task_id, "event": "rejected", "reason": resp.get("reason")})
-                continue
-            self._patch_task(
-                task_id,
-                {
-                    "status": "running",
-                    "node_id": resp.get("node_id") or node.get("node_id"),
-                    "worker_id": resp.get("worker_id"),
-                    "cap_id": resp.get("cap_id"),
-                    "updated": time.time(),
-                },
-            )
-            events.append(
-                {
-                    "task": task_id,
-                    "event": "dispatched",
-                    "node": resp.get("node_id"),
-                    "worker": resp.get("worker_id"),
-                    "cap": resp.get("cap_id"),
-                    "router": self.node_id,
-                }
-            )
+                self._patch_task(task_id, {"status": "queued", "reason": queued_reason or "no reachable node",
+                                           "updated": time.time()})
+                events.append({"task": task_id, "event": "queued", "reason": queued_reason or "no reachable node"})
+            continue
         if events:
             self.dispatch_log.extend(events)
             self.dispatch_log = self.dispatch_log[-200:]
@@ -587,6 +658,9 @@ class ControlNode:
                 self.dispatch_once()
             except Exception as exc:  # noqa: BLE001
                 print(f"[control:{self.node_id}] router error: {type(exc).__name__}: {exc}")
+            # 多副本同步轮询会形成对称的 claim 互斥（谁都不肯把票让给对方），
+            # 加一点抖动打散节奏，让某一轮里只有一个副本在抢。
+            self._stop.wait(random.uniform(0.02, 0.18))
 
     def _sync_loop(self) -> None:
         while not self._stop.wait(1.0):

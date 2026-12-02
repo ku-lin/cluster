@@ -1,0 +1,6 @@
+﻿=== RUN 1 ===
+[('done', 0.7, 'k2-node-19311'), ('done', 1.0, 'k2-tiny'), ('done', 0.7, 'k2-tiny')]
+=== RUN 2 ===
+[('done', 0.7, 'k2-node-19311'), ('done', 0.7, 'k2-tiny'), ('done', 0.7, 'k2-tiny')]
+=== RUN 3 ===
+[('done', 0.7, 'k2-node-19311'), ('done', 0.7, 'k2-node-19311'), ('done', 0.7, 'k2-node-19311')]

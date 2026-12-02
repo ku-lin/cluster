@@ -1,0 +1,55 @@
+{
+  "register_ghost": {
+    "ok": true,
+    "node_id": "ghost"
+  },
+  "ghost_metrics": {
+    "ok": true
+  },
+  "tasks": [
+    {
+      "id": "t-29dec1e7",
+      "status": "done",
+      "node": "k2-node-19312",
+      "wall_s": 0.7
+    },
+    {
+      "id": "t-909be3b3",
+      "status": "done",
+      "node": "k2-tiny",
+      "wall_s": 1.0
+    },
+    {
+      "id": "t-91c4c036",
+      "status": "done",
+      "node": "k2-tiny",
+      "wall_s": 0.7
+    }
+  ],
+  "events": [
+    {
+      "task": "t-29dec1e7",
+      "event": "dispatched",
+      "node": "k2-node-19312",
+      "worker": "w-3e480002",
+      "cap": "skill:uppercase@1.0.0",
+      "router": "k2-a"
+    },
+    {
+      "task": "t-909be3b3",
+      "event": "dispatched",
+      "node": "k2-tiny",
+      "worker": "w-91e2437d",
+      "cap": "skill:uppercase@1.0.0",
+      "router": "k2-a"
+    },
+    {
+      "task": "t-91c4c036",
+      "event": "dispatched",
+      "node": "k2-tiny",
+      "worker": "w-67b3cea4",
+      "cap": "skill:uppercase@1.0.0",
+      "router": "k2-a"
+    }
+  ]
+}

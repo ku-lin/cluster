@@ -1,3 +1,5 @@
+> **2026-12-03 已修复**：根因与验证见 [`../../fix-b-pending-dispatch-20261203/README.md`](../../fix-b-pending-dispatch-20261203/README.md)
+
 # Known issue：真 18100 三副本 kill 1 后一次 40s pending（不修）
 
 ## 触发条件
