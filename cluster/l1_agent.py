@@ -106,6 +106,16 @@ class Agent:
         self.extra_urls = [u.rstrip("/") for u in (extra_urls or [])]
         self.data_dir = Path(data_dir)
         self.worker_mem_mb = max(16, int(worker_mem_mb))
+        # 实测（Kali）：worker 起 MCP 子进程时 glibc 会为每个线程建 64MB malloc arena，
+        # 叠加后 VmPeak 超过预算就报 can't start new thread。修法：worker 进程设
+        # MALLOC_ARENA_MAX=2 + 线程栈 512KB；预算下限设为 128MB（实测 96MB 可用、64MB 不可用）。
+        if self.worker_mem_mb < 128:
+            print(
+                f"[{node_id}] warning: --worker-mem-mb={self.worker_mem_mb} 低于实测下限（128MB），"
+                f"已钳制为 128MB；更小会在 worker 起 MCP 子进程时出现线程创建失败",
+                flush=True,
+            )
+            self.worker_mem_mb = 128
         self.worker_cpu_s = max(0.2, float(worker_cpu_s))
         self.worktree_base = worktree_base
         self.artifact_base = artifact_base
@@ -450,6 +460,9 @@ class Agent:
         env["PYTHONPATH"] = str(ROOT) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         env["CLUSTER_WORKER_MEM_MB"] = str(self.worker_mem_mb)
         env["CLUSTER_WORKER_CPU_S"] = str(self.worker_cpu_s)
+        # glibc 每个线程默认一个 64MB malloc arena；在 RLIMIT_AS 下会把预算吃穿，
+        # 表现为 can't start new thread。限制 arena 数量（Linux 生效，Windows 忽略）。
+        env["MALLOC_ARENA_MAX"] = "2"
         if workspace_meta:
             env["CLUSTER_TASK_CWD"] = task_cwd
             env["CLUSTER_ARTIFACT_DIR"] = workspace_meta["artifact_dir"]

@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
 import traceback
 from pathlib import Path
 
@@ -34,7 +35,22 @@ def _apply_rlimit() -> dict:
     return {"backend": "rlimit", "mem_mb": mem_mb, "cpu_s": cpu_s}
 
 
+def _shrink_thread_stack() -> int:
+    """把新线程的栈从默认 8MB 降到 512KB。
+
+    RLIMIT_AS 计的是虚拟内存：MCP 适配器每个 server 会起 2 个读线程，
+    8MB 栈 × N 直接吃掉小预算，表现为 `can't start new thread` 或 MemoryError。
+    这些线程只做 JSON-RPC 读写，512KB 足够。
+    """
+    try:
+        threading.stack_size(512 * 1024)
+        return int(threading.stack_size())
+    except (ValueError, RuntimeError):
+        return 0
+
+
 def main() -> int:
+    stack = _shrink_thread_stack()
     request = json.loads(sys.stdin.read() or "{}")
     result_path = Path(request.get("result_path") or "")
     cwd = request.get("cwd")
@@ -43,6 +59,7 @@ def main() -> int:
     if request.get("workspace"):
         os.environ["CLUSTER_TASK_CWD"] = str(Path.cwd())
     limits = _apply_rlimit()
+    limits["thread_stack_kb"] = stack // 1024
     payload: dict = {"ok": False, "output": None, "error": None, "elapsed_ms": 0, "limits": limits, "pid": os.getpid(), "cwd": str(Path.cwd()), "workspace": request.get("workspace")}
     try:
         from .l4_adapters import load_plugins, selftest_adapters

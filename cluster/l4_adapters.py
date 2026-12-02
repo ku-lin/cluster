@@ -338,8 +338,16 @@ class McpAdapter(Adapter):
                     dispatch_server_request(msg)
                     continue
                 self._queue.put(msg)
-        threading.Thread(target=reader, daemon=True).start()
-        threading.Thread(target=self._stderr_reader, daemon=True).start()
+        try:
+            threading.Thread(target=reader, daemon=True).start()
+            threading.Thread(target=self._stderr_reader, daemon=True).start()
+        except (RuntimeError, MemoryError) as exc:
+            # 线程起不来通常是把虚拟内存预算吃满（RLIMIT_AS / Job 限额）。
+            # 明确报出「限额」而非只留一句 can't start new thread。
+            raise RuntimeError(
+                f"MCP server {self.name}: 线程创建失败（{exc}）；worker 内存预算可能过小，"
+                f"可用 CLUSTER_WORKER_MEM_MB / --worker-mem-mb 调大"
+            ) from None
         try:
             self._request(
                 "initialize",

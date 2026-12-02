@@ -1,0 +1,68 @@
+{
+  "seq": [
+    {
+      "id": "t-6317d9d0",
+      "status": "done",
+      "error": null,
+      "node": "k2-node-19311"
+    },
+    {
+      "id": "t-e3591432",
+      "status": "done",
+      "error": null,
+      "node": "k2-node-19311"
+    },
+    {
+      "id": "t-99bb9d5d",
+      "status": "done",
+      "error": null,
+      "node": "k2-selftest"
+    },
+    {
+      "id": "t-ac9a3635",
+      "status": "done",
+      "error": null,
+      "node": "k2-node-19312"
+    },
+    {
+      "id": "t-8f563382",
+      "status": "pending",
+      "error": null,
+      "node": null
+    },
+    {
+      "id": "t-e26a940d",
+      "status": "done",
+      "error": null,
+      "node": "k2-node-19311"
+    }
+  ],
+  "concurrent4": [
+    {
+      "id": "t-9e32a3f9",
+      "status": "failed",
+      "error": "worker_memory_limit: limit=32MB signal=MemoryError backend=rlimit",
+      "node": "k2-tiny"
+    },
+    {
+      "id": "t-7429734a",
+      "status": "failed",
+      "error": "worker_memory_limit: limit=32MB signal=MemoryError backend=rlimit",
+      "node": "k2-tiny"
+    },
+    {
+      "id": "t-4ce2bbb2",
+      "status": "failed",
+      "error": "worker_memory_limit: limit=32MB signal=MemoryError backend=rlimit",
+      "node": "k2-tiny"
+    },
+    {
+      "id": "t-f31d42f6",
+      "status": "failed",
+      "error": "worker_memory_limit: limit=32MB signal=MemoryError backend=rlimit",
+      "node": "k2-tiny"
+    }
+  ],
+  "failed": 5,
+  "thread_errors": 0
+}

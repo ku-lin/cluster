@@ -1,0 +1,4 @@
+﻿mem=192MB ok=True err=None
+mem=128MB ok=True err=None
+mem=96MB ok=True err=None
+mem=64MB ok=False err=MCP server full: 线程创建失败（can't start new thread）；worker 内存预算可能过小，可用 CLUSTER_WORKE
