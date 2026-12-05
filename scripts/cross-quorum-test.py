@@ -94,13 +94,14 @@ for cap, payload in (("skill:kalisys@1.0.0", {}), ("skill:winsys@1.0.0", {}), ("
     R["after_kill"].append({"cap": cap, **submit(cap, payload)})
 save()
 
-# 同步负例：Kali 目标目录只读（0555 root）
-bad_roots = {"xm-winnode": r"S:\cluster\.state\workspaces\xm-bad",
-             "xm-kalinode": "/home/kali/cluster-test/workspaces/xm-bad-locked"}
-gw("/api/workspaces", {"name": "xm-bad", "policy": "newest", "seed": True, "roots": bad_roots})
+# 同步负例：Kali 目标目录不可写（/proc 下任何人都建不了目录）
+ws_name = f"xm-bad-{int(time.time()) % 100000}"
+bad_roots = {"xm-winnode": rf"S:\cluster\.state\workspaces\{ws_name}",
+             "xm-kalinode": f"/proc/{ws_name}"}
+gw("/api/workspaces", {"name": ws_name, "policy": "newest", "seed": True, "roots": bad_roots})
 time.sleep(10)
 ws = gw("/api/workspaces")
-row = next((x for x in ws.get("items", []) if x.get("name") == "xm-bad"), None)
+row = next((x for x in ws.get("items", []) if x.get("name") == ws_name), None)
 R["bad_sync"] = {"last_run": row and row.get("last_run"), "last_status": row and row.get("last_status")}
 if row and row.get("last_run"):
     run = gw(f"/api/workspace/sync/status?run_id={row['last_run']}").get("run") or {}
@@ -115,4 +116,33 @@ if row and row.get("last_run"):
                          for i in (run.get("items") or []) if i.get("error")][:3],
     })
 save()
-print(json.dumps(R, ensure_ascii=False, indent=1)[:4000])
+
+# ------------------------------------------------------------------ 断言
+checks = []
+
+
+def check(name, ok, detail=None):
+    checks.append({"name": name, "ok": bool(ok), "detail": detail})
+    print(("  PASS  " if ok else "  FAIL  ") + name + ("" if detail is None else f"  {detail}"), flush=True)
+
+
+check("三副本 quorum=2", R["replicas"]["quorum"] == 2, R["replicas"]["quorum"])
+check("两节点均在线", all(v["alive"] for v in R["replicas"]["nodes"].values()), R["replicas"]["nodes"])
+steady_bad = [s for s in R["steady"] if s.get("status") != "done"]
+check("稳态 9/9 任务 done", not steady_bad, steady_bad[:3])
+check("k2 副本已 kill", str(R.get("kill_k2", "")).startswith("killed=") and R["kill_k2"].strip() != "killed=",
+      R.get("kill_k2"))
+check("存活两副本仍 quorum=2",
+      all(v["quorum"] == 2 for v in R["after_kill_replicas"].values())
+      and len(R["after_kill_replicas"]) == 2, R["after_kill_replicas"])
+after_bad = [t for t in R["after_kill"] if t.get("status") != "done"]
+check("kill 后新任务仍 done（3/3）", not after_bad, after_bad[:3])
+check("同步负例不能报 done", R["bad_sync"].get("last_status") not in (None, "done"),
+      {"status": R["bad_sync"].get("last_status"), "errors": R["bad_sync"].get("error")})
+
+R["checks"] = checks
+R["ok"] = all(c["ok"] for c in checks)
+save()
+print(f"\n{'ALL PASS' if R['ok'] else 'FAILED'}  ->  {OUT}")
+print(json.dumps({k: R[k] for k in ("replicas", "kill_k2", "after_kill_replicas")}, ensure_ascii=False, indent=1))
+raise SystemExit(0 if R["ok"] else 1)

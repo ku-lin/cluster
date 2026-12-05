@@ -62,6 +62,18 @@
 - **怎么确认**：`/control/state → dispatch_log` 出现 `{"event":"requeued","node":...,"reason":"node not alive","age_s":...}`，
   任务记录 `attempts` +1；证据见 `docs/evidence/cross-node-recovery-20261206/`。
 
+## 3.2 控制面副本掉线 → quorum 仍成立（三副本拆两机）
+
+- **结论**：3 副本（Kali 2 + Windows 1，quorum=2）kill 掉一台上的一个副本后，**存活两副本仍报
+  quorum=2，新任务仍能 done**（3/3 轮，17 个任务全 done）。证据 `docs/evidence/cross-quorum-20261206/`。
+- **代价（已知）**：副本刚死时**首个任务多花 ~3s**（实测 3.4–4.0s，稳态 0.4–1.3s）。原因是认领要过
+  quorum，第一次 CAS 若撞上版本发散会 `sync_from_peers()`，对已死副本的投票/拉取各吃满 1.5s 超时。
+  后续任务恢复正常；不是卡住，也不需要人工干预。
+- **阈值相关**：`CLAIM_TTL`、peer 请求超时 1.5s、`sync_from_peers` 逐 peer 1.5s；副本数越多，单次
+  对齐开销越大。三副本是当前验证过的配置上限。
+- **怎么确认**：`/control/state → router.quorum` 仍为 2；`nodes` 两个 Agent 都 alive；`dispatch_log`
+  没有连续 `dispatch-failed`。`scripts/cross-quorum-test.py` 的 7 条断言覆盖这条。
+
 ## 4. 指标通道（UDP）
 
 - 控制面 `--metrics-udp-port <port>`；Agent `--metrics-udp host:port` 后**只发 UDP**，不再 POST `/control/metrics`。
@@ -88,6 +100,7 @@ powershell -ExecutionPolicy Bypass -File scripts\cluster-up.ps1 -Port 18100 -UiP
 | 开机自启 | 未注册 | 目前靠 `cluster-up.ps1` 手工一条命令恢复 |
 | 跨机验证 | ✅ 已做（LAN HTTP，不用 TUN） | 见 `docs/evidence/crossmachine-20261203/` |
 | 跨机掉线回收 | ✅ 已验证（kill 后 ~8s 重派） | 见 `docs/evidence/cross-node-recovery-20261206/` |
+| 三副本跨机 quorum | ✅ 已验证（kill 1 副本后仍 quorum=2） | 见 `docs/evidence/cross-quorum-20261206/` |
 | 40s pending | ✅ 已修复 | 见上文第 3 节 |
 | MCP 线程失败 | ✅ 已修复 | 见上文第 1 节 |
 | watchdog 误杀长 sleep | ✅ 已修复 | 见上文第 2 节 |
@@ -96,3 +109,13 @@ powershell -ExecutionPolicy Bypass -File scripts\cluster-up.ps1 -Port 18100 -UiP
 
 `python -m unittest discover -s tests` → **62 tests**（含 `tests/test_regressions.py` 的 16 条：
 心跳看门狗 4、分派冷却/重试 3、掉线回收 2、node-ttl 3、worker 预算 4）；`python -m cluster selfcheck` → 9/9。
+
+### 自检/断言要按名字取对象，不要取「第一个」
+
+`selfcheck.check_adapters()` 原来写的是 `next(a for a in adapters if a.kind == "skill")`，然后断言它
+返回 `upper` 字段——**新增一个 skill 插件（`examples/plugins/skills/sleep`）后它就会拿到 sleep，
+整条 L4 自检直接 8/9 失败**，而代码其实没问题。这类「取第一个再断言具体行为」的写法，每次新增插件/
+节点/能力都会随机打断自检。改法：按 `name == "uppercase"` 精确定位，或断言「所有该 kind 的适配器都
+满足接口」，不要依赖加载顺序。
+
+同理适用于：断言任务落到「某个」节点、拿 `nodes[0]` 当主角、`caps[0]` 当默认能力。写死名字或按条件筛选。

@@ -1,0 +1,217 @@
+{
+  "replicas": {
+    "quorum": 2,
+    "peers": [
+      "https://192.168.70.145:18500",
+      "https://192.168.70.145:18501"
+    ],
+    "nodes": {
+      "xm-kalinode": {
+        "alive": true,
+        "caps": 20
+      },
+      "xm-winnode": {
+        "alive": true,
+        "caps": 20
+      }
+    }
+  },
+  "steady": [
+    {
+      "case": "kali_only",
+      "id": "t-ab01eea7",
+      "status": "done",
+      "node": "xm-kalinode",
+      "elapsed_ms": 29.4,
+      "wall_ms": 422.3
+    },
+    {
+      "case": "win_only",
+      "id": "t-c365e74d",
+      "status": "done",
+      "node": "xm-winnode",
+      "elapsed_ms": 156.5,
+      "wall_ms": 855.6
+    },
+    {
+      "case": "common",
+      "id": "t-893a8146",
+      "status": "done",
+      "node": "xm-kalinode",
+      "elapsed_ms": 24.1,
+      "wall_ms": 624.8
+    },
+    {
+      "case": "kali_only",
+      "id": "t-efb0d440",
+      "status": "done",
+      "node": "xm-kalinode",
+      "elapsed_ms": 27.1,
+      "wall_ms": 636.2
+    },
+    {
+      "case": "win_only",
+      "id": "t-d313082b",
+      "status": "done",
+      "node": "xm-winnode",
+      "elapsed_ms": 176.6,
+      "wall_ms": 1079.8
+    },
+    {
+      "case": "common",
+      "id": "t-30f80612",
+      "status": "done",
+      "node": "xm-kalinode",
+      "elapsed_ms": 25.5,
+      "wall_ms": 635.7
+    },
+    {
+      "case": "kali_only",
+      "id": "t-c6b70401",
+      "status": "done",
+      "node": "xm-kalinode",
+      "elapsed_ms": 23.2,
+      "wall_ms": 839.9
+    },
+    {
+      "case": "win_only",
+      "id": "t-edc90f2a",
+      "status": "done",
+      "node": "xm-winnode",
+      "elapsed_ms": 150.0,
+      "wall_ms": 847.3
+    },
+    {
+      "case": "common",
+      "id": "t-3e86153b",
+      "status": "done",
+      "node": "xm-kalinode",
+      "elapsed_ms": 20.8,
+      "wall_ms": 857.5
+    }
+  ],
+  "kill_k2": "killed=253000",
+  "after_kill_replicas": {
+    "https://127.0.0.1:18502": {
+      "node_id": "xm-win",
+      "quorum": 2
+    },
+    "https://192.168.70.145:18500": {
+      "node_id": "xm-k1",
+      "quorum": 2
+    }
+  },
+  "after_kill": [
+    {
+      "cap": "skill:kalisys@1.0.0",
+      "id": "t-64cfc580",
+      "status": "done",
+      "node": "xm-kalinode",
+      "elapsed_ms": 29.4,
+      "wall_ms": 3747.6
+    },
+    {
+      "cap": "skill:winsys@1.0.0",
+      "id": "t-d89612a5",
+      "status": "done",
+      "node": "xm-winnode",
+      "elapsed_ms": 159.1,
+      "wall_ms": 3972.7
+    },
+    {
+      "cap": "skill:uppercase@1.0.0",
+      "id": "t-9e092e1a",
+      "status": "done",
+      "node": "xm-kalinode",
+      "elapsed_ms": 22.5,
+      "wall_ms": 3756.7
+    }
+  ],
+  "bad_sync": {
+    "last_run": "sync-20ae400b",
+    "last_status": "failed",
+    "status": "failed",
+    "counts": {
+      "files": 0,
+      "in_sync": 0,
+      "copied": 0,
+      "conflicts": 0,
+      "failed": 0
+    },
+    "nodes": {
+      "xm-kalinode": {
+        "status": "unreachable",
+        "written": 0,
+        "errors": [
+          "PermissionError: 路径不在允许的工作区根目录内: /proc/xm-bad-95329"
+        ]
+      },
+      "xm-winnode": {
+        "status": "ready",
+        "written": 0,
+        "errors": []
+      }
+    },
+    "error": "可用节点不足（1），无法比对；检查各节点 skill:ws 是否在线",
+    "failed_items": []
+  },
+  "checks": [
+    {
+      "name": "三副本 quorum=2",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "两节点均在线",
+      "ok": true,
+      "detail": {
+        "xm-kalinode": {
+          "alive": true,
+          "caps": 20
+        },
+        "xm-winnode": {
+          "alive": true,
+          "caps": 20
+        }
+      }
+    },
+    {
+      "name": "稳态 9/9 任务 done",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "k2 副本已 kill",
+      "ok": true,
+      "detail": "killed=253000"
+    },
+    {
+      "name": "存活两副本仍 quorum=2",
+      "ok": true,
+      "detail": {
+        "https://127.0.0.1:18502": {
+          "node_id": "xm-win",
+          "quorum": 2
+        },
+        "https://192.168.70.145:18500": {
+          "node_id": "xm-k1",
+          "quorum": 2
+        }
+      }
+    },
+    {
+      "name": "kill 后新任务仍 done（3/3）",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "同步负例不能报 done",
+      "ok": true,
+      "detail": {
+        "status": "failed",
+        "errors": "可用节点不足（1），无法比对；检查各节点 skill:ws 是否在线"
+      }
+    }
+  ],
+  "ok": true
+}

@@ -51,7 +51,7 @@ function Stop-Port([int]$port) {
 }
 
 function Kali-Sh([string]$script) {
-    ssh -o BatchMode=yes -o ConnectTimeout=8 "$KaliUser@$KaliHost" "bash -lc '$script'"
+    $script | ssh -o BatchMode=yes -o ConnectTimeout=8 "$KaliUser@$KaliHost" "tr -d '\r' | bash -s"
 }
 
 function Start-WinAgent {

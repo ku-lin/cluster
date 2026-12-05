@@ -18,6 +18,15 @@
   （两机拓扑起停/同步）、`scripts/cross-node-recovery.py`（17 条断言 + 证据落盘）。
   证据 `docs/evidence/cross-node-recovery-20261206/`。
 
+**三副本跨机 quorum 首次真跑（Kali 2 + Windows 1，quorum=2，3/3 轮通过）。**
+
+- 稳态 9/9 任务 done（0.4–1.3s）；kill 掉 Kali 上的 `xm-k2` 后，存活两副本仍 `quorum=2`，
+  新任务 3/3 done（3.4–4.0s；多出的 ~3s 是对已死副本投票/对齐的超时，后续任务恢复）。
+- 同步负例：Kali 目标根指向 `/proc/...`（不可写）→ 该节点 `unreachable`、整轮 `failed`，不报 done。
+- `cross-quorum.ps1` 补 UI 网关、状态探测改 CLI；Agent 补 `plugins-extra/{kali,win}`；
+  Kali 侧命令改经 `tr -d '\r' | bash -s`（PowerShell 管道会给每行补 CR，`2>&1\r` 会 ambiguous redirect）。
+- 证据 `docs/evidence/cross-quorum-20261206/`。
+
 ## core — 2026-12-03
 
 **已知问题三项修复（各一项一提交，均有 Kali 实测证据）。**
