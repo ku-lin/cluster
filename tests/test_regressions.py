@@ -144,6 +144,37 @@ class TestDispatchRetryAndCooldown(unittest.TestCase):
         self.assertEqual(dispatched["node"], "good")
 
 
+class TestStaleRunningRequeue(unittest.TestCase):
+    """fix-b 跨机版：执行节点掉线后，running 任务必须退回可重派，不能永久卡住。"""
+
+    def test_running_task_on_dead_node_is_requeued(self):
+        c = l2_control.ControlNode(node_id="t-router", host="127.0.0.1", port=0, policy=AdmissionPolicy())
+        c.submit_task({"required_caps": {"cap_ids": ["skill:upper@1.0.0"]}, "input": {}, "timeout": 5})
+        task_id = c.tasks()[0]["id"]
+        c._patch_task(task_id, {"status": "running", "node_id": "gone-node", "worker_id": "w-x",
+                                "updated": time.time() - 30})
+        with mock.patch.object(c, "nodes", return_value=[]), \
+                mock.patch.object(c, "registry_caps", return_value=[]):
+            events = c.dispatch_once()
+        requeued = [e for e in events if e["event"] == "requeued"]
+        self.assertEqual(len(requeued), 1)
+        self.assertEqual(requeued[0]["node"], "gone-node")
+        # 回收后被同一轮继续尝试分派；没有可用节点时会记为 queued —— 关键是"不再是 running 且可重派"
+        self.assertIn(c.tasks()[0]["status"], ("pending", "queued"))
+
+    def test_running_task_on_live_node_is_kept(self):
+        c = l2_control.ControlNode(node_id="t-router", host="127.0.0.1", port=0, policy=AdmissionPolicy())
+        c.submit_task({"required_caps": {"cap_ids": ["skill:upper@1.0.0"]}, "input": {}, "timeout": 5})
+        task_id = c.tasks()[0]["id"]
+        c._patch_task(task_id, {"status": "running", "node_id": "live-node", "worker_id": "w-x",
+                                "updated": time.time() - 30})
+        with mock.patch.object(c, "nodes", return_value=[{"node_id": "live-node", "alive": True}]), \
+                mock.patch.object(c, "registry_caps", return_value=[]):
+            events = c.dispatch_once()
+        self.assertFalse([e for e in events if e["event"] == "requeued"])
+        self.assertEqual(c.tasks()[0]["status"], "running")
+
+
 class TestWorkerBudget(unittest.TestCase):
     """复现 fix-a：预算过小时线程创建失败。"""
 

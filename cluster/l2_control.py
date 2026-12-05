@@ -242,6 +242,8 @@ class ControlNode:
         self._node_cooldown: dict[str, float] = {}
         self._bad_url_ttl = 20.0
         self._node_cooldown_s = 10.0
+        # running 任务承载节点掉线后，多久退回可重派（秒）
+        self.task_stale_s = 10.0
         self.started_at = time.time()
 
     # ---------------------------------------------------------- 生命周期
@@ -549,6 +551,7 @@ class ControlNode:
         """扫一遍 pending/queued 任务，能认领就认领并下发。"""
         events: list[dict] = []
         now = time.time()
+        self._reap_stale_running(events, now)
         for record in self.tasks():
             if record.get("status") not in ("pending", "queued"):
                 continue
@@ -644,6 +647,35 @@ class ControlNode:
             for event in events:
                 print(f"[control:{self.node_id}] {event}")
         return events
+
+    def _reap_stale_running(self, events: list[dict], now: float) -> None:
+        """执行节点掉线后把 running 任务退回可重派状态（否则会永久 pending/running）。
+
+        判据：任务在 running，但承载它的节点已不在「alive 节点表」里，且任务超过
+        `task_stale_s` 未更新。活着但慢的节点不会被回收。
+        """
+        alive = {str(n.get("node_id")) for n in self.nodes() if n.get("alive")}
+        for record in self.tasks():
+            if record.get("status") != "running":
+                continue
+            node_id = str(record.get("node_id") or "")
+            if not node_id or node_id in alive:
+                continue
+            age = now - float(record.get("updated") or 0)
+            if age < self.task_stale_s:
+                continue
+            task_id = record["id"]
+            self._release_claim(task_id)
+            self._patch_task(task_id, {
+                "status": "pending",
+                "node_id": None,
+                "worker_id": None,
+                "reason": f"node lost ({node_id}): requeued for redispatch",
+                "attempts": int(record.get("attempts") or 1) + 1,
+                "updated": now,
+            })
+            events.append({"task": task_id, "event": "requeued", "node": node_id,
+                           "reason": "node not alive", "age_s": round(age, 1)})
 
     def _patch_task(self, task_id: str, patch: dict) -> None:
         for _ in range(5):
