@@ -46,3 +46,6 @@ Thumbs.db
 
 # 本地 agent 记忆（工作区级 MEMORY.md / 每日日志，不入库）
 .deepseek-harness/
+
+# 验收脚本每次运行会覆盖的原始输出（归档后的 recovery-runN.json 才入库）
+docs/evidence/*/recovery.json

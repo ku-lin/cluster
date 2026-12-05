@@ -3,6 +3,21 @@
 本仓库的版本号按 [SemVer](https://semver.org/lang/zh-CN/) 解释：`vX.Y.Z` 是**仓库**的发布版本；
 `dsh-plugin/package.json` 的版本是**插件包自身**的版本，二者独立维护（首次发布时一一对应）。
 
+## core — 2026-12-06
+
+**跨机执行节点掉线 → 任务回收重派（两机真拓扑，3/3 轮通过）。**
+
+- 控制面 `dispatch_once()` 先跑 `_reap_stale_running()`：任务 `running` 但承载节点已不在 alive 表、
+  且 `age > task_stale_s`（10s）时，释放 claim → `pending`、`attempts+1`、落 `requeued` 事件，
+  随后由存活节点接手。实测 kill 后 **7.92–8.01s** 回收（dispatch 后 10.17–10.28s），
+  最终 `rec-winnode` done 且输出与原任务一致；负控（活节点 22s 长任务）3/3 未被抢。
+- Agent 新增 `--node-ttl`（默认 15s）与 `--heartbeat-interval`（默认 5s），并强制
+  **`node_ttl ≥ 2 × heartbeat`**：TTL 短于心跳会让节点在 alive/dead 间闪烁，导致活节点任务被误回收
+  （本轮负控第一次就实测到，attempts 1→2、任务重复执行）。
+- 新增验收资产：`examples/plugins/skills/sleep`（可控时长长任务）、`scripts/cross-node-recovery.ps1`
+  （两机拓扑起停/同步）、`scripts/cross-node-recovery.py`（17 条断言 + 证据落盘）。
+  证据 `docs/evidence/cross-node-recovery-20261206/`。
+
 ## core — 2026-12-03
 
 **已知问题三项修复（各一项一提交，均有 Kali 实测证据）。**

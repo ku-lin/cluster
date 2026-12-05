@@ -1,0 +1,528 @@
+{
+  "ts": "2026-12-06T00:50:19+0800",
+  "ctrl": "https://127.0.0.1:18100",
+  "checks": [
+    {
+      "name": "拓扑复位：rec-kalinode 已注册",
+      "ok": true,
+      "detail": {
+        "wait_s": 0.011,
+        "rc": 0
+      }
+    },
+    {
+      "name": "Windows Agent 已停且在节点表消失（负控只留一个节点）",
+      "ok": true,
+      "detail": {
+        "wait_s": 14.258
+      }
+    },
+    {
+      "name": "控制面可达且 quorum=1",
+      "ok": true,
+      "detail": {
+        "node_id": "rec-win",
+        "url": "https://0.0.0.0:18100",
+        "peers": [],
+        "quorum": 1,
+        "uptime_s": 21.7,
+        "policy": {
+          "cpu_percent_max": 92.0,
+          "mem_percent_max": 92.0,
+          "net_bytes_per_sec_max": 0,
+          "max_workers": 4
+        }
+      }
+    },
+    {
+      "name": "rec-kalinode 在线且带 skill:sleep",
+      "ok": true,
+      "detail": [
+        "mcp:echo@1.0.0",
+        "mcp:echo/add@1.0.0",
+        "mcp:echo/resources@1.0.0",
+        "mcp:echo/prompts@1.0.0",
+        "mcp:echo/sampling@1.0.0",
+        "mcp:full/echo@1.0.0",
+        "mcp:full/sample@1.0.0",
+        "mcp:full/resources@1.0.0",
+        "mcp:full/prompts@1.0.0",
+        "mcp:full/sampling@1.0.0",
+        "skill:sleep@1.0.0",
+        "skill:uppercase@1.0.0",
+        "skill:ws@1.0.0",
+        "api:cluster-health@1.0.0"
+      ]
+    },
+    {
+      "name": "负控任务进入 running",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "elapsed_s": 0.44,
+        "record": {
+          "id": "t-f528027d",
+          "status": "running",
+          "required_caps": {
+            "cap_ids": [
+              "skill:sleep@1.0.0"
+            ]
+          },
+          "input": {
+            "seconds": 22,
+            "echo": "negative-live-node"
+          },
+          "timeout": 120,
+          "created": 1796489447.463481,
+          "updated": 1796489447.8084877,
+          "node_id": "rec-kalinode",
+          "worker_id": "w-9a0e5560",
+          "output": null,
+          "error": null,
+          "reason": null,
+          "submitted_by": "rec-win",
+          "parent": null,
+          "result_log": [],
+          "cap_id": "skill:sleep@1.0.0"
+        }
+      }
+    },
+    {
+      "name": "负控：12s 时活节点的长任务仍在 running",
+      "ok": true,
+      "detail": "running"
+    },
+    {
+      "name": "负控：attempts 未增长（无或 =1）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "负控：没有 requeued 事件",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "负控任务自己跑完（done，未被抢）",
+      "ok": true,
+      "detail": "done"
+    },
+    {
+      "name": "正例任务进入 running",
+      "ok": true,
+      "detail": {
+        "id": "t-bae352c6",
+        "status": "running",
+        "required_caps": {
+          "cap_ids": [
+            "skill:sleep@1.0.0"
+          ]
+        },
+        "input": {
+          "seconds": 25,
+          "echo": "positive-node-loss"
+        },
+        "timeout": 150,
+        "created": 1796489470.1344182,
+        "updated": 1796489470.3144438,
+        "node_id": "rec-kalinode",
+        "worker_id": "w-2ece751f",
+        "output": null,
+        "error": null,
+        "reason": null,
+        "submitted_by": "rec-win",
+        "parent": null,
+        "result_log": [],
+        "cap_id": "skill:sleep@1.0.0"
+      }
+    },
+    {
+      "name": "Windows Agent 已上线（接手方就绪）",
+      "ok": true,
+      "detail": {
+        "wait_s": 1.568
+      }
+    },
+    {
+      "name": "掉线后任务被回收重派（dispatch_log 有 requeued）",
+      "ok": true,
+      "detail": "running"
+    },
+    {
+      "name": "恢复时延 <= 10s（从 kill 起算）",
+      "ok": true,
+      "detail": {
+        "latency_s": 7.924
+      }
+    },
+    {
+      "name": "attempts 1->2",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "dispatch_log 有 requeued 事件（node=rec-kalinode）",
+      "ok": true,
+      "detail": [
+        {
+          "task": "t-bae352c6",
+          "event": "requeued",
+          "node": "rec-kalinode",
+          "reason": "node not alive",
+          "age_s": 10.2
+        }
+      ]
+    },
+    {
+      "name": "被 rec-winnode 接手并 done",
+      "ok": true,
+      "detail": {
+        "status": "done",
+        "node": "rec-winnode"
+      }
+    },
+    {
+      "name": "接手执行的是原任务（echo 一致）",
+      "ok": true,
+      "detail": {
+        "slept": 25.0,
+        "requested": 25.0,
+        "host": "DESKTOP-PD3AE9A",
+        "platform": "Windows",
+        "echo": "positive-node-loss",
+        "finished_at": 1796489505.8755417
+      }
+    }
+  ],
+  "topology_reset": {
+    "rc": 0,
+    "out": "e=rec-winnode  kind=mcp\n  mcp:full/sample@1.0.0                    node=rec-winnode  kind=mcp\n  mcp:full/resources@1.0.0                 node=rec-winnode  kind=mcp\n  mcp:full/prompts@1.0.0                   node=rec-winnode  kind=mcp\n  mcp:full/sampling@1.0.0                  node=rec-winnode  kind=mcp\n  skill:sleep@1.0.0                        node=rec-winnode  kind=skill\n  skill:uppercase@1.0.0                    node=rec-winnode  kind=skill\n  skill:ws@1.0.0                           node=rec-winnode  kind=skill\n  api:cluster-health@1.0.0                 node=rec-winnode  kind=api\n\ntasks: 0\n",
+    "err": ""
+  },
+  "baseline": {
+    "router": {
+      "node_id": "rec-win",
+      "url": "https://0.0.0.0:18100",
+      "peers": [],
+      "quorum": 1,
+      "uptime_s": 21.7,
+      "policy": {
+        "cpu_percent_max": 92.0,
+        "mem_percent_max": 92.0,
+        "net_bytes_per_sec_max": 0,
+        "max_workers": 4
+      }
+    },
+    "nodes": {
+      "rec-kalinode": true
+    },
+    "caps_rec_kali": [
+      "mcp:echo@1.0.0",
+      "mcp:echo/add@1.0.0",
+      "mcp:echo/resources@1.0.0",
+      "mcp:echo/prompts@1.0.0",
+      "mcp:echo/sampling@1.0.0",
+      "mcp:full/echo@1.0.0",
+      "mcp:full/sample@1.0.0",
+      "mcp:full/resources@1.0.0",
+      "mcp:full/prompts@1.0.0",
+      "mcp:full/sampling@1.0.0",
+      "skill:sleep@1.0.0",
+      "skill:uppercase@1.0.0",
+      "skill:ws@1.0.0",
+      "api:cluster-health@1.0.0"
+    ]
+  },
+  "negative": {
+    "task": "t-f528027d",
+    "run": {
+      "ok": true,
+      "elapsed_s": 0.44,
+      "record": {
+        "id": "t-f528027d",
+        "status": "running",
+        "required_caps": {
+          "cap_ids": [
+            "skill:sleep@1.0.0"
+          ]
+        },
+        "input": {
+          "seconds": 22,
+          "echo": "negative-live-node"
+        },
+        "timeout": 120,
+        "created": 1796489447.463481,
+        "updated": 1796489447.8084877,
+        "node_id": "rec-kalinode",
+        "worker_id": "w-9a0e5560",
+        "output": null,
+        "error": null,
+        "reason": null,
+        "submitted_by": "rec-win",
+        "parent": null,
+        "result_log": [],
+        "cap_id": "skill:sleep@1.0.0"
+      }
+    },
+    "checked_at_s": 12.25,
+    "status": "running",
+    "attempts": null,
+    "node": "rec-kalinode",
+    "requeued_events": [],
+    "kali_worker_seen": "200343       00:12 /usr/bin/python3 -m cluster.worker_runner",
+    "final": {
+      "id": "t-f528027d",
+      "status": "done",
+      "required_caps": {
+        "cap_ids": [
+          "skill:sleep@1.0.0"
+        ]
+      },
+      "input": {
+        "seconds": 22,
+        "echo": "negative-live-node"
+      },
+      "timeout": 120,
+      "created": 1796489447.463481,
+      "updated": 1796489470.0625715,
+      "node_id": "rec-kalinode",
+      "worker_id": "w-9a0e5560",
+      "output": {
+        "slept": 22.0,
+        "requested": 22.0,
+        "host": "kali",
+        "platform": "Linux",
+        "echo": "negative-live-node",
+        "finished_at": 1796489469.9095047
+      },
+      "error": null,
+      "reason": null,
+      "submitted_by": "rec-win",
+      "parent": null,
+      "result_log": [
+        {
+          "ts": 1796489470.062574,
+          "node_id": "rec-kalinode",
+          "status": "done"
+        }
+      ],
+      "cap_id": "skill:sleep@1.0.0",
+      "elapsed_ms": 22031.046390533447
+    },
+    "finished_after_check_s": 9.943
+  },
+  "positive": {
+    "task": "t-bae352c6",
+    "run": {
+      "ok": true,
+      "elapsed_s": 0.231,
+      "record": {
+        "id": "t-bae352c6",
+        "status": "running",
+        "required_caps": {
+          "cap_ids": [
+            "skill:sleep@1.0.0"
+          ]
+        },
+        "input": {
+          "seconds": 25,
+          "echo": "positive-node-loss"
+        },
+        "timeout": 150,
+        "created": 1796489470.1344182,
+        "updated": 1796489470.3144438,
+        "node_id": "rec-kalinode",
+        "worker_id": "w-2ece751f",
+        "output": null,
+        "error": null,
+        "reason": null,
+        "submitted_by": "rec-win",
+        "parent": null,
+        "result_log": [],
+        "cap_id": "skill:sleep@1.0.0"
+      }
+    },
+    "dispatch_at": 1796489470.383634,
+    "state_before_kill": {
+      "nodes": {
+        "rec-kalinode": true,
+        "rec-winnode": true
+      },
+      "task": {
+        "id": "t-bae352c6",
+        "status": "running",
+        "required_caps": {
+          "cap_ids": [
+            "skill:sleep@1.0.0"
+          ]
+        },
+        "input": {
+          "seconds": 25,
+          "echo": "positive-node-loss"
+        },
+        "timeout": 150,
+        "created": 1796489470.1344182,
+        "updated": 1796489470.3144438,
+        "node_id": "rec-kalinode",
+        "worker_id": "w-2ece751f",
+        "output": null,
+        "error": null,
+        "reason": null,
+        "submitted_by": "rec-win",
+        "parent": null,
+        "result_log": [],
+        "cap_id": "skill:sleep@1.0.0"
+      }
+    },
+    "kill": {
+      "at": 1796489472.055,
+      "rc": 0,
+      "out": "2003350\n0",
+      "err": "",
+      "t": 1796489472.609806
+    },
+    "recovery": {
+      "status_after": "running",
+      "requeued_seen": true,
+      "latency_from_kill_s": 7.92,
+      "latency_from_dispatch_s": 10.17,
+      "record": {
+        "id": "t-bae352c6",
+        "status": "running",
+        "required_caps": {
+          "cap_ids": [
+            "skill:sleep@1.0.0"
+          ]
+        },
+        "input": {
+          "seconds": 25,
+          "echo": "positive-node-loss"
+        },
+        "timeout": 150,
+        "created": 1796489470.1344182,
+        "updated": 1796489480.5159285,
+        "node_id": "rec-winnode",
+        "worker_id": "w-681f6b15",
+        "output": null,
+        "error": null,
+        "reason": "node lost (rec-kalinode): requeued for redispatch",
+        "submitted_by": "rec-win",
+        "parent": null,
+        "result_log": [],
+        "cap_id": "skill:sleep@1.0.0",
+        "attempts": 2
+      },
+      "requeued_events": [
+        {
+          "task": "t-bae352c6",
+          "event": "requeued",
+          "node": "rec-kalinode",
+          "reason": "node not alive",
+          "age_s": 10.2
+        }
+      ]
+    },
+    "final": {
+      "record": {
+        "id": "t-bae352c6",
+        "status": "done",
+        "required_caps": {
+          "cap_ids": [
+            "skill:sleep@1.0.0"
+          ]
+        },
+        "input": {
+          "seconds": 25,
+          "echo": "positive-node-loss"
+        },
+        "timeout": 150,
+        "created": 1796489470.1344182,
+        "updated": 1796489506.0129774,
+        "node_id": "rec-winnode",
+        "worker_id": "w-681f6b15",
+        "output": {
+          "slept": 25.0,
+          "requested": 25.0,
+          "host": "DESKTOP-PD3AE9A",
+          "platform": "Windows",
+          "echo": "positive-node-loss",
+          "finished_at": 1796489505.8755417
+        },
+        "error": null,
+        "reason": "node lost (rec-kalinode): requeued for redispatch",
+        "submitted_by": "rec-win",
+        "parent": null,
+        "result_log": [
+          {
+            "ts": 1796489506.0129802,
+            "node_id": "rec-winnode",
+            "status": "done"
+          }
+        ],
+        "cap_id": "skill:sleep@1.0.0",
+        "attempts": 2,
+        "elapsed_ms": 25164.162158966064
+      },
+      "waited_s": 25.639,
+      "output": {
+        "slept": 25.0,
+        "requested": 25.0,
+        "host": "DESKTOP-PD3AE9A",
+        "platform": "Windows",
+        "echo": "positive-node-loss",
+        "finished_at": 1796489505.8755417
+      }
+    }
+  },
+  "state_after": {
+    "nodes": {
+      "rec-winnode": true
+    },
+    "tasks": {
+      "t-f528027d": {
+        "status": "done",
+        "node": "rec-kalinode",
+        "attempts": null
+      },
+      "t-bae352c6": {
+        "status": "done",
+        "node": "rec-winnode",
+        "attempts": 2
+      }
+    },
+    "dispatch_log_tail": [
+      {
+        "task": "t-f528027d",
+        "event": "dispatched",
+        "node": "rec-kalinode",
+        "worker": "w-9a0e5560",
+        "cap": "skill:sleep@1.0.0",
+        "router": "rec-win"
+      },
+      {
+        "task": "t-bae352c6",
+        "event": "dispatched",
+        "node": "rec-kalinode",
+        "worker": "w-2ece751f",
+        "cap": "skill:sleep@1.0.0",
+        "router": "rec-win"
+      },
+      {
+        "task": "t-bae352c6",
+        "event": "requeued",
+        "node": "rec-kalinode",
+        "reason": "node not alive",
+        "age_s": 10.2
+      },
+      {
+        "task": "t-bae352c6",
+        "event": "dispatched",
+        "node": "rec-winnode",
+        "worker": "w-681f6b15",
+        "cap": "skill:sleep@1.0.0",
+        "router": "rec-win"
+      }
+    ]
+  },
+  "ok": true
+}

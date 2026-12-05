@@ -1,0 +1,26 @@
+# 验收用 Skill：可控时长的「长任务」。
+# 用来验证 watchdog 心跳（合法 sleep 不被误杀）和跨机掉线回收（任务能在别的节点继续）。
+name: sleep
+version: "1.0.0"
+description: 睡 input.seconds 秒后返回（默认 5s），用于长任务/掉线接管验收
+command: ["python", "run.py"]
+tags: ["demo", "test", "sleep"]
+cost_model:
+  est_cpu_ms: 5
+  est_mem_mb: 32
+requirements:
+  os: ["windows", "linux"]
+input_schema:
+  type: object
+  properties:
+    seconds:
+      type: number
+    echo:
+      type: string
+output_schema:
+  type: object
+  properties:
+    slept:
+      type: number
+    host:
+      type: string

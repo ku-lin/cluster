@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from cluster import l2_control, l4_adapters, worker_runner  # noqa: E402
+from cluster import l1_agent, l2_control, l4_adapters, worker_runner  # noqa: E402
 from cluster.l1_agent import Agent, Worker, watchdog_decision  # noqa: E402
 from cluster.policy import AdmissionPolicy  # noqa: E402
 
@@ -173,6 +173,26 @@ class TestStaleRunningRequeue(unittest.TestCase):
             events = c.dispatch_once()
         self.assertFalse([e for e in events if e["event"] == "requeued"])
         self.assertEqual(c.tasks()[0]["status"], "running")
+
+
+class TestNodeTtl(unittest.TestCase):
+    """节点注册 TTL 可配：控制面据此判死，跨机接管验收需要秒级发现掉线。"""
+
+    def test_default_ttl_is_15s(self):
+        self.assertEqual(Agent(node_id="n").node_ttl, 15.0)
+
+    def test_ttl_never_drops_below_two_heartbeats(self):
+        # TTL 短于心跳周期会让节点在线/离线闪烁，活节点的任务会被误回收
+        self.assertEqual(Agent(node_id="n", heartbeat_interval=5.0).node_ttl, 15.0)
+        self.assertEqual(Agent(node_id="n", node_ttl=1.0, heartbeat_interval=5.0).node_ttl, 10.0)
+        self.assertEqual(Agent(node_id="n", node_ttl=4.0, heartbeat_interval=1.0).node_ttl, 4.0)
+
+    def test_registration_payload_carries_configured_ttl(self):
+        a = Agent(node_id="n", node_ttl=5.0, heartbeat_interval=1.0, control_urls=["http://127.0.0.1:1"])
+        with mock.patch.object(l1_agent.httpjson, "request_json") as req:
+            a._register(initial=False)
+        payload = req.call_args[0][1]
+        self.assertEqual(payload["ttl"], 5.0)
 
 
 class TestWorkerBudget(unittest.TestCase):

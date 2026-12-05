@@ -46,6 +46,22 @@
 - **事件字段**：`dispatch-failed` 现在带 `node`（哪个节点）、`tried`（试过的地址列表）、`nodes_tried`（本轮试了几个节点）、`elapsed_ms`（这次尝试耗时）。
 - **怎么确认**：`/control/state → dispatch_log` 里看到一次 `dispatch-failed` 后紧跟 `dispatched` 到另一节点。
 
+## 3.1 执行节点掉线 → 任务回收重派（跨机）
+
+- **症状（旧）**：任务派到某节点后该节点掉线，任务永久 `running`，没有任何事件。
+- **现在的行为**：`dispatch_once()` 每轮先跑 `_reap_stale_running()`。**同时**满足两条才回收：
+  ① 承载任务的节点不在 alive 节点表；② 任务 `age > task_stale_s`（默认 **10s**）。
+  回收 = 释放 claim → `pending`、`attempts+1`、落 `requeued` 事件（带 `node` / `age_s`），随后正常重派。
+- **接管时延** = `max(node_ttl, task_stale_s)` + 一个分派轮询（0.3s）。实测（Kali 心跳 1s / TTL 4s）：
+  kill 后 **7.92–8.01s**，dispatch 后 **10.17–10.28s**（3/3 轮一致）。
+- **阈值**：`--node-ttl`（Agent，默认 **15s**）决定「多久判死」；`task_stale_s`（控制面，10s）防误抢。
+  **不变量：`node_ttl ≥ 2 × heartbeat_interval`**（代码已钳制）。TTL 短于心跳会让节点在 alive/dead
+  之间闪烁——实测过：心跳 5s + TTL 3s，12s 采样正好判死，**活节点的任务被误回收、重复执行**。
+  快速接管用「`--heartbeat-interval 1 --node-ttl 4`」；生产默认 5s/15s。
+- **活节点慢任务不会被抢**（负控 3/3）：节点 alive 时无论任务跑多久都不回收。
+- **怎么确认**：`/control/state → dispatch_log` 出现 `{"event":"requeued","node":...,"reason":"node not alive","age_s":...}`，
+  任务记录 `attempts` +1；证据见 `docs/evidence/cross-node-recovery-20261206/`。
+
 ## 4. 指标通道（UDP）
 
 - 控制面 `--metrics-udp-port <port>`；Agent `--metrics-udp host:port` 后**只发 UDP**，不再 POST `/control/metrics`。
@@ -71,11 +87,12 @@ powershell -ExecutionPolicy Bypass -File scripts\cluster-up.ps1 -Port 18100 -UiP
 | Windows TUN | 当前不可用（`easytier-core` 不在、无 10.14.14.1） | 需一次 UAC，需用户操作；Kali TUN 可用 |
 | 开机自启 | 未注册 | 目前靠 `cluster-up.ps1` 手工一条命令恢复 |
 | 跨机验证 | ✅ 已做（LAN HTTP，不用 TUN） | 见 `docs/evidence/crossmachine-20261203/` |
+| 跨机掉线回收 | ✅ 已验证（kill 后 ~8s 重派） | 见 `docs/evidence/cross-node-recovery-20261206/` |
 | 40s pending | ✅ 已修复 | 见上文第 3 节 |
 | MCP 线程失败 | ✅ 已修复 | 见上文第 1 节 |
 | watchdog 误杀长 sleep | ✅ 已修复 | 见上文第 2 节 |
 
 ## 7. 回归
 
-`python -m unittest discover -s tests` → **57 tests**（含 `tests/test_regressions.py` 的 11 条：
-心跳看门狗 4、分派冷却/重试 3、worker 预算 4）；`python -m cluster selfcheck` → 9/9。
+`python -m unittest discover -s tests` → **62 tests**（含 `tests/test_regressions.py` 的 16 条：
+心跳看门狗 4、分派冷却/重试 3、掉线回收 2、node-ttl 3、worker 预算 4）；`python -m cluster selfcheck` → 9/9。

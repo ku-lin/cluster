@@ -217,6 +217,8 @@ def cmd_agent(args) -> int:
         watchdog_stuck_s=args.watchdog_stuck_s,
         watchdog_max_s=args.watchdog_max_s,
         metrics_udp=args.metrics_udp,
+        node_ttl=args.node_ttl,
+        heartbeat_interval=args.heartbeat_interval,
     ).start()
     print(
         f"[agent:{args.node_id}] listening on {agent.url} (advertise {agent.advertise_url()}) "
@@ -480,6 +482,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--watchdog-stuck-s", type=float, default=30.0, help="CPU 无进展多少秒判卡死")
     p.add_argument("--watchdog-max-s", type=float, default=0.0, help="单任务 wall 上限（0=关闭）")
     p.add_argument("--metrics-udp", help="独立指标通道 host:port（如 127.0.0.1:18310；给了就不走 HTTP 指标）")
+    p.add_argument("--node-ttl", type=float, default=15.0,
+                   help="注册 TTL：控制面据此判节点掉线（默认 15s，下限 3s 且 >=2x 心跳；调小可加快掉线发现）")
+    p.add_argument("--heartbeat-interval", type=float, default=5.0,
+                   help="向控制面重注册/心跳的间隔（默认 5s；快速接管可与 --node-ttl 一起调小）")
     p.set_defaults(func=cmd_agent)
 
     p = sub.add_parser("worktree", help="任务级 Git worktree 的显式清理/查看")

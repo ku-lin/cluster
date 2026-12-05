@@ -127,6 +127,7 @@ class Agent:
         watchdog_stuck_s: float = 30.0,
         watchdog_max_s: float = 0.0,
         metrics_udp: str | None = None,
+        node_ttl: float = 15.0,
     ) -> None:
         self.node_id = node_id
         self.host = host
@@ -158,6 +159,10 @@ class Agent:
         self.watchdog_stuck_s = max(1.0, float(watchdog_stuck_s))
         self.watchdog_max_s = max(0.0, float(watchdog_max_s))
         self.metrics_udp = metrics_udp.strip() if metrics_udp else None
+        # 节点注册 TTL：控制面用它在掉线判死。默认 15s（5s 心跳下容忍 3 次丢包），
+        # 需要更快发现掉线（验收/秒级接管）可调小；下限 3s，且必须 >= 2x 心跳周期 ——
+        # TTL 短于心跳会让节点在「在线/离线」间闪烁，导致活节点的任务被误回收。
+        self.node_ttl = max(3.0, float(node_ttl), self.heartbeat_interval * 2)
 
         self.collector = MetricsCollector()
         self.metrics: dict = {}
@@ -371,7 +376,7 @@ class Agent:
             "mesh_ip": self.mesh_ip,
             "caps": [cap.to_dict() for cap in self.caps],
             "plugin_errors": self.plugin_errors,
-            "ttl": max(self.heartbeat_interval * 3, 15),
+            "ttl": self.node_ttl,
         }
         for control in self.control_urls:
             try:

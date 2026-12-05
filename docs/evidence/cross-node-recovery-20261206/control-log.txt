@@ -1,0 +1,6 @@
+﻿[control:rec-win] {'task': 't-bae352c6', 'event': 'requeued', 'node': 'rec-kalinode', 'reason': 'node not alive', 'age_s': 10.2}
+[control:rec-win] {'task': 't-bae352c6', 'event': 'dispatched', 'node': 'rec-winnode', 'worker': 'w-681f6b15', 'cap': 'skill:sleep@1.0.0', 'router': 'rec-win'}
+[control:rec-win] {'task': 't-b7817621', 'event': 'dispatched', 'node': 'rec-kalinode', 'worker': 'w-19efcf99', 'cap': 'skill:sleep@1.0.0', 'router': 'rec-win'}
+[control:rec-win] {'task': 't-742cfa8e', 'event': 'dispatched', 'node': 'rec-kalinode', 'worker': 'w-cea79091', 'cap': 'skill:sleep@1.0.0', 'router': 'rec-win'}
+[control:rec-win] {'task': 't-742cfa8e', 'event': 'requeued', 'node': 'rec-kalinode', 'reason': 'node not alive', 'age_s': 10.2}
+[control:rec-win] {'task': 't-742cfa8e', 'event': 'dispatched', 'node': 'rec-winnode', 'worker': 'w-0fd3dd7f', 'cap': 'skill:sleep@1.0.0', 'router': 'rec-win'}

@@ -151,7 +151,8 @@ def check_adapters() -> bool:
     kinds = {a.kind for a in adapters}
     ok = {"skill", "mcp"} <= kinds and not errors
 
-    skill = next((a for a in adapters if a.kind == "skill"), None)
+    # 按名字取示例 skill，不要依赖插件加载顺序（新增插件会改变「第一个 skill」是谁）
+    skill = next((a for a in adapters if a.kind == "skill" and a.name == "uppercase"), None)
     if skill is not None:
         result = skill.invoke(skill.name, {"text": "cluster"})
         ok = ok and result["ok"] and result["output"].get("upper") == "CLUSTER"
