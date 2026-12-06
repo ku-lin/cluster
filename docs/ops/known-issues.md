@@ -3,6 +3,8 @@
 给后来人看的**结论 + 阈值**，不必重读 `docs/evidence/` 里的证据目录。
 每条都标了「症状 → 根因 → 阈值/开关 → 怎么确认」。
 
+**从零起停、跑验收、确认停干净**：见 [跨机集群操作手册](cross-machine-runbook.md)（含逐步命令与期望输出）。
+
 ## 1. worker 内存预算（MCP 偶发 `can't start new thread`）
 
 - **症状**：任务 failed，错误是 `MCP server <name>: 线程创建失败（can't start new thread）`，

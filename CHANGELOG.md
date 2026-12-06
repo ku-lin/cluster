@@ -27,6 +27,14 @@
   Kali 侧命令改经 `tr -d '\r' | bash -s`（PowerShell 管道会给每行补 CR，`2>&1\r` 会 ambiguous redirect）。
 - 证据 `docs/evidence/cross-quorum-20261206/`。
 
+**跨机操作收口：远端命令通道抽公共实现 + 自测，补一份从零到跑通的手册。**
+
+- `scripts/kali-sh.ps1` 成为下发远端 bash 的唯一入口（内置 `tr -d '\r' | bash -s`），
+  `cross-quorum.ps1` / `cross-node-recovery.ps1` 改为复用它。
+- `scripts/test-kali-sh.ps1`：本地桩断言「字面量 `$` 原样到达远端」（含错误写法负控），
+  `-Live` 模式再对真机验远端展开、重定向与 `-Down` 同构循环，共 9 条断言。
+- `docs/ops/cross-machine-runbook.md`：起停命令、期望输出、`-Down` 后**两条确认命令**、故障排查表。
+
 ## core — 2026-12-03
 
 **已知问题三项修复（各一项一提交，均有 Kali 实测证据）。**

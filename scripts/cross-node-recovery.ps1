@@ -50,9 +50,10 @@ function Stop-Port([int]$port) {
     }
 }
 
-function Kali-Sh([string]$script) {
-    $script | ssh -o BatchMode=yes -o ConnectTimeout=8 "$KaliUser@$KaliHost" "tr -d '\r' | bash -s"
-}
+# Kali-Sh 的实现放在 kali-sh.ps1（CR 与 `$ 两个坑的修法都在那里）；这里只绑定本脚本的 host/user
+. (Join-Path $PSScriptRoot "kali-sh.ps1")
+$_kaliShCore = ${function:Kali-Sh}
+function Kali-Sh([string]$script) { & $_kaliShCore -Script $script -KaliHost $KaliHost -KaliUser $KaliUser }
 
 function Start-WinAgent {
     Stop-Port $WinAgentPort

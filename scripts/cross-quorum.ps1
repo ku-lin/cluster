@@ -52,10 +52,10 @@ function Stop-Port([int]$port) {
     }
 }
 
-function Kali-Sh([string]$script) {
-    # 用 stdin 把脚本喂给远端 bash，避免引号/glob 被外层 shell（zsh）先解释
-    $script | ssh -o BatchMode=yes -o ConnectTimeout=8 "$KaliUser@$KaliHost" "tr -d '\r' | bash -s"
-}
+# Kali-Sh 的实现放在 kali-sh.ps1（CR 与 `$ 两个坑的修法都在那里）；这里只绑定本脚本的 host/user
+. (Join-Path $PSScriptRoot "kali-sh.ps1")
+$_kaliShCore = ${function:Kali-Sh}
+function Kali-Sh([string]$script) { & $_kaliShCore -Script $script -KaliHost $KaliHost -KaliUser $KaliUser }
 
 if ($Up) {
     Write-Host "[xq] 启动 Windows 副本 $WinUrl"
