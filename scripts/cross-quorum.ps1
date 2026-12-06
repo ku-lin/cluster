@@ -65,7 +65,7 @@ if ($Up) {
         --metrics-udp-port $MetricsUdpPort --tls-dir $TlsDir --cert-name $CertName | Out-Null
 
     Write-Host "[xq] 启动 Kali 两个副本 $K1Url / $K2Url"
-    Kali-Sh "cd $KaliApp && for p in $K1Port $K2Port $KaliAgentPort; do fuser -k -9 \$p/tcp 2>/dev/null; done; for i in 1 2 3 4 5 6 7 8 9 10; do ss -ltn | grep -q \":\$KaliAgentPort \" || break; sleep 1; done; echo ports-checked"
+    Kali-Sh "cd $KaliApp && for p in $K1Port $K2Port $KaliAgentPort; do fuser -k -9 `$p/tcp 2>/dev/null; done; for i in 1 2 3 4 5 6 7 8 9 10; do ss -ltn | grep -q :`$KaliAgentPort || break; sleep 1; done; echo ports-checked"
     Kali-Sh "cd $KaliApp && setsid -f python3 -u -m cluster control --node-id xm-k1 --port $K1Port --peers $WinUrl --peers $K2Url --metrics-udp-port $MetricsUdpPort --tls-dir .state/tls --cert-name kali > .state/logs/xq-k1.log 2>&1"
     Kali-Sh "cd $KaliApp && setsid -f python3 -u -m cluster control --node-id xm-k2 --port $K2Port --peers $WinUrl --peers $K1Url --tls-dir .state/tls --cert-name kali > .state/logs/xq-k2.log 2>&1"
     Start-Sleep -Seconds 6
@@ -93,8 +93,8 @@ if ($Up) {
 
 if ($KillReplica) {
     switch ($KillReplica) {
-        "k1" { Kali-Sh "pid=\$(ss -ltnp | grep ':$K1Port' | grep -o 'pid=[0-9]*' | cut -d= -f2 | head -1); [ -n \"\$pid\" ] && kill -9 \$pid; echo killed-k1 \$pid" }
-        "k2" { Kali-Sh "pid=\$(ss -ltnp | grep ':$K2Port' | grep -o 'pid=[0-9]*' | cut -d= -f2 | head -1); [ -n \"\$pid\" ] && kill -9 \$pid; echo killed-k2 \$pid" }
+        "k1" { Kali-Sh "fuser -k -9 $K1Port/tcp 2>/dev/null && echo killed-k1 || echo no-k1-port" }
+        "k2" { Kali-Sh "fuser -k -9 $K2Port/tcp 2>/dev/null && echo killed-k2 || echo no-k2-port" }
         "win" { Stop-Port $WinPort; Write-Host "[xq] 已 kill Windows 副本 $WinPort" }
         default { throw "KillReplica 只能是 k1 / k2 / win" }
     }
@@ -115,5 +115,5 @@ if ($Down) {
     Stop-Port $WinPort
     Stop-Port $WinAgentPort
     Stop-Port $UiPort
-    Kali-Sh "cd $KaliApp && for p in $K1Port $K2Port $KaliAgentPort; do pid=\$(ss -ltnp | grep \":\$p\" | grep -o 'pid=[0-9]*' | cut -d= -f2 | head -1); [ -n \"\$pid\" ] && kill -9 \$pid; done; echo kali-down"
+    Kali-Sh "for p in $K1Port $K2Port $KaliAgentPort; do fuser -k -9 `$p/tcp 2>/dev/null; done; sleep 1; echo kali-down"
 }
